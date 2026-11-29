@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Caterina Viola">
+<title>Quantum Cool Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1433; --panel:rgba(22,30,74,.72); --panel2:rgba(40,50,108,.55); --line:rgba(143,211,255,.16); --text:#F2F0FF; --muted:#AFAEDB;
+  --cyan:#8FD3FF; --pink:#E36BAE; --yellow:#F5C76B; --green:#7BE0B0; --violet:#B9A4FF; --red:#FF7A7A;
+  --shadow:0 18px 40px rgba(3,6,24,.45);
+  --sg0:#5A78C8; --sg1:#1E2A66; --sg2:#0E1540; --halo:rgba(143,211,255,.22); --ink-on-gold:#1A1A3A;
+}
+body.light{
+  --bg:#E9EEF9; --panel:rgba(255,255,255,.82); --panel2:rgba(214,223,245,.75); --line:rgba(26,33,80,.16); --text:#161C47; --muted:#4A5285;
+  --cyan:#1F6FB2; --pink:#B8357A; --yellow:#A86A00; --green:#1E8A5C; --violet:#5B3FC4; --red:#C0392B;
+  --shadow:0 10px 26px rgba(26,33,80,.12);
+  --sg0:#FFFFFF; --sg1:#D7E1F7; --sg2:#B5C4EA; --halo:rgba(31,111,178,.14); --ink-on-gold:#FFFFFF;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:clamp(16px,1.2vw,22px);line-height:1.5;transition:background .3s,color .3s}
+.mono{font-family:"JetBrains Mono",monospace}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{font-family:inherit;font-size:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:.6rem;padding:.45rem .7rem}
+header{display:flex;align-items:center;gap:1rem;padding:.8rem 1.4rem;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.35em;display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.brand .dot{width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--cyan),var(--violet));box-shadow:0 0 14px var(--cyan)}
+header .spacer{flex:1}
+.score-pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.icon-btn{border:1px solid var(--line);background:var(--panel2);border-radius:.6rem;padding:.35rem .8rem}
+.icon-btn:hover{border-color:var(--cyan)}
+main{max-width:1500px;margin:0 auto;padding:1.4rem}
+.fest-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem;border-radius:999px;border:1px solid var(--violet);color:var(--violet);font-weight:700;font-size:.9em;background:color-mix(in srgb,var(--violet) 12%,transparent)}
+.fest-tag{font-size:.7em;font-weight:700;color:var(--violet);border:1px solid var(--violet);border-radius:999px;padding:.1rem .6rem;white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:.85em;padding:1.5rem 1rem 2rem;border-top:1px solid var(--line);margin-top:2rem}
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:2.6em;margin:.2em 0 .1em;line-height:1.1}
+h2{font-size:1.6em;margin:.2em 0 .4em}
+.lead{color:var(--muted);font-size:1.1em;max-width:52em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin-top:1.6rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:1.1rem;padding:1.3rem;box-shadow:var(--shadow)}
+.ch-card{cursor:pointer;transition:transform .15s,border-color .15s;display:flex;flex-direction:column;gap:.5rem}
+.ch-card:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.ch-card.duel-card{border:2px solid var(--pink);background:linear-gradient(135deg,color-mix(in srgb,var(--cyan) 12%,var(--panel)),color-mix(in srgb,var(--pink) 12%,var(--panel)))}
+.ch-num{font-family:"JetBrains Mono",monospace;color:var(--cyan);font-weight:700;letter-spacing:.08em}
+.duel-card .ch-num{color:var(--pink)}
+.ch-card h3{margin:0;font-size:1.4em}
+.ch-card p{margin:0;color:var(--muted)}
+.ch-card .prog{margin-top:auto;font-weight:700;color:var(--yellow)}
+details.teacher{margin-top:1.6rem}
+details.teacher summary{cursor:pointer;font-weight:700;color:var(--muted)}
+details.teacher ul{color:var(--muted);margin:.6rem 0 0}
+.btn{background:var(--cyan);color:#06101f;font-weight:700;border-radius:.8rem;padding:.65rem 1.3rem;transition:transform .1s,filter .15s}
+body.light .btn{color:#fff}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.green{background:var(--green);color:#06101f}
+.btn.big{font-size:1.25em;padding:.8rem 1.8rem}
+body.light .btn.green{color:#fff}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+/* sphere */
+.bloch-wrap svg{width:100%;max-height:58vh;display:block}
+.b-out{fill:color-mix(in srgb,var(--panel2) 60%,transparent);stroke:var(--line);stroke-width:2}
+.b-front{fill:none;stroke:var(--muted);stroke-width:1.6;opacity:.7}
+.b-back{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 5;opacity:.35}
+.b-mer{fill:none;stroke:var(--line);stroke-width:1.2}
+.b-axis{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 5}
+.b-lbl{fill:var(--muted);font:700 15px "JetBrains Mono",monospace;text-anchor:middle;dominant-baseline:middle}
+.b-lbl.z0{fill:var(--cyan);font-size:18px}.b-lbl.z1{fill:var(--pink);font-size:18px}
+.b-target{stroke:var(--yellow);stroke-width:4;stroke-dasharray:7 6;fill:none;opacity:.9}
+.b-target-head{fill:none;stroke:var(--yellow);stroke-width:3}
+.b-arrow{stroke:var(--cyan);stroke-width:6;stroke-linecap:round}
+.b-head{fill:var(--cyan)}
+.probs{display:grid;grid-template-columns:auto 1fr auto;gap:.4rem .7rem;align-items:center;margin-top:.6rem}
+.bar{height:1em;background:var(--panel2);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--cyan);border-radius:999px;transition:width .1s}
+.bar.one>i{background:var(--pink)}
+.legend{color:var(--muted);font-size:.85em;margin-top:.6rem}
+/* chapter 1 */
+.lvl-chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{min-width:2.4em;padding:.3rem .6rem;border-radius:.6rem;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.chip.cur{border-color:var(--cyan);color:var(--cyan)}
+.chip .st{font-size:.7em;color:var(--yellow);display:block;line-height:1}
+.play{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.1fr);gap:1.2rem;align-items:start}
+@media (max-width:900px){.play{grid-template-columns:1fr}}
+.goal{font-size:1.25em;margin:.3em 0 .8em}
+.goal b{font-family:"JetBrains Mono",monospace}
+.circuit{display:flex;align-items:center;gap:.35rem;min-height:3.2em;padding:.6rem .8rem;background:var(--panel2);border-radius:.8rem;flex-wrap:wrap;margin-bottom:1rem;position:relative}
+.circuit .wire{position:absolute;left:.8rem;right:.8rem;top:50%;height:2px;background:var(--line);z-index:0}
+.circuit>*{position:relative;z-index:1}
+.ket{font-family:"JetBrains Mono",monospace;font-weight:700;background:var(--panel);padding:.2rem .5rem;border-radius:.5rem;border:1px solid var(--line)}
+.gbox{font-family:"JetBrains Mono",monospace;font-weight:700;min-width:2.3em;height:2.3em;padding:0 .2em;display:inline-grid;place-items:center;border-radius:.5rem;color:#fff}
+.gbox.p0{box-shadow:0 0 0 3px var(--cyan)}.gbox.p1{box-shadow:0 0 0 3px var(--pink)}
+.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:.7rem;margin-bottom:1rem}
+.gate-btn{display:flex;align-items:center;gap:.7rem;padding:.5rem .8rem .5rem .5rem;border-radius:.9rem;background:var(--panel2);border:2px solid var(--line);text-align:left;transition:transform .1s,border-color .15s}
+.gate-btn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--text)}
+.gate-btn .gbox{min-width:2.6em;height:2.6em;font-size:1.1em}
+.gate-btn small{display:block;color:var(--muted);font-size:.76em;line-height:1.25}
+.msg{min-height:1.6em;color:var(--muted);margin-top:.6rem}
+.hint-box{margin-top:.8rem;color:var(--muted);font-size:.92em}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,7,18,.7);display:none;place-items:center;z-index:20;padding:1rem}
+.modal.show{display:grid;animation:fade .25s}
+.modal .card{max-width:660px;width:100%;text-align:center}
+.stars{font-size:3em;letter-spacing:.15em;color:var(--yellow);margin:.1em 0}
+.stars .off{opacity:.2}
+.fact{background:var(--panel2);border-left:4px solid var(--violet);text-align:left;padding:.8rem 1rem;border-radius:.6rem;margin:1rem 0}
+.fact b{color:var(--violet)}
+/* chapter 2 */
+.m-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:1.2rem;align-items:start}
+@media (max-width:900px){.m-grid{grid-template-columns:1fr}}
+input[type=range]{width:100%;accent-color:var(--cyan);height:2em;padding:0;border:none;background:none}
+.guess-val{font-size:2.2em;font-weight:700;font-family:"JetBrains Mono",monospace;color:var(--cyan)}
+.shots{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:1rem 0}
+.shot{aspect-ratio:1;border-radius:3px;background:var(--panel2);transition:background .15s}
+.shot.z{background:var(--cyan)}.shot.o{background:var(--pink)}
+.hist{display:grid;grid-template-columns:auto 1fr 3.5em;gap:.5rem .8rem;align-items:center;font-weight:700}
+.hist .bar{height:1.6em}
+.mini svg{width:100%;max-width:260px;display:block;margin:0 auto}
+.result-line{font-size:1.15em;margin:.4rem 0}
+.big-pts{font-size:2.2em;font-weight:700;color:var(--yellow)}
+/* chapter 3 */
+.story{font-size:1.1em;margin:.2rem 0 1rem;max-width:58em}
+.bb-wrap{overflow-x:auto}
+table.bb{border-collapse:separate;border-spacing:4px;margin:0 auto}
+table.bb th{text-align:right;padding-right:.6rem;color:var(--muted);font-weight:500;white-space:nowrap;font-size:.9em}
+table.bb td{width:2.6em;height:2.6em;text-align:center;border-radius:.5rem;background:var(--panel2);font:700 1.05em "JetBrains Mono",monospace;transition:background .2s,opacity .2s}
+table.bb td.hidden{color:var(--muted);opacity:.5}
+table.bb td.click{cursor:pointer;outline:2px dashed var(--line)}
+table.bb td.click:hover{outline-color:var(--cyan)}
+table.bb td.match{background:color-mix(in srgb,var(--green) 30%,var(--panel2))}
+table.bb td.drop{opacity:.25}
+table.bb td.err{background:var(--red);color:#fff}
+table.bb td.ok{background:var(--green);color:#06101f}
+table.bb tr.eve td{background:color-mix(in srgb,var(--pink) 25%,var(--panel2))}
+table.bb .idx td{background:none;color:var(--muted);font-size:.75em;height:auto}
+.verdict{font-size:1.3em;font-weight:700}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.8em;font-weight:700;background:var(--panel2);border:1px solid var(--line)}
+.tag.noise{border-color:var(--yellow);color:var(--yellow)}
+.kbd{font-family:"JetBrains Mono",monospace;background:var(--panel2);border:1px solid var(--line);border-radius:.35rem;padding:0 .35rem}
+/* duel */
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media (max-width:900px){.setup-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.9rem}
+.field label{font-weight:700}
+.field .help{color:var(--muted);font-size:.85em}
+.seg{display:flex;gap:.4rem;flex-wrap:wrap}
+.seg button{border:2px solid var(--line);border-radius:.7rem;padding:.4rem .9rem;background:var(--panel2);font-weight:700}
+.seg button.on{border-color:var(--cyan);color:var(--cyan)}
+.rules li{margin-bottom:.4rem}
+.duel{display:grid;grid-template-columns:minmax(230px,1fr) minmax(340px,1.5fr) minmax(230px,1fr);gap:1rem;align-items:start}
+@media (max-width:1100px){.duel{grid-template-columns:1fr 1fr}.duel .center{grid-column:1/-1;order:-1}}
+@media (max-width:700px){.duel{grid-template-columns:1fr}}
+.pl{transition:box-shadow .2s,border-color .2s,opacity .2s}
+.pl.p0{border-top:6px solid var(--cyan)}.pl.p1{border-top:6px solid var(--pink)}
+.pl.active.p0{box-shadow:0 0 0 3px var(--cyan),var(--shadow)}
+.pl.active.p1{box-shadow:0 0 0 3px var(--pink),var(--shadow)}
+.pl:not(.active){opacity:.72}
+.pl-name{font-size:1.3em;font-weight:700}
+.pl-goal{color:var(--muted)}
+.pl-goal b{font-family:"JetBrains Mono",monospace;font-size:1.3em}
+.p0 .pl-goal b{color:var(--cyan)}.p1 .pl-goal b{color:var(--pink)}
+.pl-score{font-size:2.6em;font-weight:700;line-height:1.1;margin:.2rem 0 .6rem}
+.turn-flag{display:inline-block;font-size:.8em;font-weight:700;padding:.15rem .6rem;border-radius:999px;margin-left:.3rem;vertical-align:middle}
+.p0 .turn-flag{background:var(--cyan);color:#06101f}.p1 .turn-flag{background:var(--pink);color:#fff}
+.hand{display:flex;flex-direction:column;gap:.6rem}
+.card-btn{display:flex;gap:.7rem;align-items:center;text-align:left;padding:.55rem;border-radius:.9rem;border:2px solid var(--line);background:var(--panel2);transition:transform .1s,border-color .15s}
+.card-btn:hover:not(:disabled){transform:translateX(3px);border-color:var(--text)}
+.card-btn.sel{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow)}
+.card-btn .gbox{min-width:2.8em;height:2.8em;font-size:1.15em}
+.card-btn small{display:block;color:var(--muted);font-size:.76em;line-height:1.25}
+.card-btn:disabled{opacity:.55}
+.center{text-align:center}
+.center .bloch-wrap svg{max-height:46vh}
+.tug{display:flex;height:2.2em;border-radius:999px;overflow:hidden;border:2px solid var(--line);margin-top:.4rem}
+.tug div{transition:width .15s;display:grid;place-items:center;font:700 .95em "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden}
+.tug .tz{background:var(--cyan);color:#06101f}.tug .tu{background:var(--pink);color:#fff}
+.tug-lbl{display:flex;justify-content:space-between;color:var(--muted);font-size:.85em;margin:.2rem .4rem .8rem}
+.d-head{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;margin-bottom:.3rem}
+.banner{font-size:1.5em;font-weight:700;margin:.4rem 0}
+.center .circuit{justify-content:center}
+/* entanglement chapters */
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;align-items:stretch}
+.tele-stage{position:relative;display:grid;grid-template-columns:2fr 1fr;gap:clamp(2.5rem,6vw,6rem);align-items:stretch}
+.zone{border:2px dashed var(--line);border-radius:1.4rem;padding:.7rem;position:relative}
+.alice-zone{border-color:color-mix(in srgb,var(--cyan) 35%,transparent)}
+.bob-zone{border-color:color-mix(in srgb,var(--pink) 45%,transparent)}
+.zone-lbl{font-family:"Fraunces",serif;font-style:italic;font-weight:600;margin:0 0 .5rem .4rem}
+.alice-zone .zone-lbl{color:var(--cyan)}.bob-zone .zone-lbl{color:var(--pink)}
+.zone-cards{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;height:calc(100% - 2.2rem)}
+.bob-zone .zone-cards{grid-template-columns:1fr}
+.tele-stage .qcard{transition:box-shadow .4s,border-color .4s}
+.qcard.paired{border-color:var(--violet);box-shadow:0 0 0 2px color-mix(in srgb,var(--violet) 55%,transparent),0 0 28px color-mix(in srgb,var(--violet) 35%,transparent)}
+.pair-tag{min-height:1.5em;font-weight:700;font-size:.85em;color:var(--violet)}
+.tlinks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.tl-glow{fill:none;stroke:var(--violet);stroke-width:12;opacity:.25;stroke-linecap:round}
+.tl-wave{fill:none;stroke:var(--violet);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:10 7;animation:flow 1.4s linear infinite}
+.tl-wave.thin{stroke-width:2.2;opacity:.85}
+@keyframes flow{to{stroke-dashoffset:-34}}
+.tl-broken{fill:none;stroke:var(--muted);stroke-width:2.5;stroke-dasharray:4 9;opacity:.7}
+.tl-classic{fill:none;stroke:var(--yellow);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
+.tl-lbl{font:700 15px "Atkinson Hyperlegible",sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.tl-lbl.ent{fill:var(--violet)}.tl-lbl.gone{fill:var(--muted)}.tl-lbl.cl{fill:var(--yellow)}
+.tl-lbl.mono{font-family:"JetBrains Mono",monospace}
+@media (max-width:900px){.tele-stage{grid-template-columns:1fr}.zone-cards{grid-template-columns:1fr}}
+@media (max-width:900px){.trio{grid-template-columns:1fr}}
+.qcard{text-align:center;padding:1rem}
+.qcard h4{margin:0 0 .2rem;font-size:1.05em}
+.qcard .who{font-size:.8em;font-weight:700;letter-spacing:.06em}
+.qcard.alice .who{color:var(--cyan)}.qcard.bob .who{color:var(--pink)}
+.qcard.bob{border:2px solid var(--pink)}
+.qcard svg{width:100%;max-height:30vh;display:block}
+.len{color:var(--muted);font-size:.85em}
+.len b{color:var(--text)}
+.circ-svg{overflow-x:auto;margin-top:1rem}
+.circ-svg svg{width:100%;min-width:640px;display:block}
+.c-wire{stroke:var(--muted);stroke-width:2}
+.c-sep{stroke:var(--pink);stroke-width:1.5;stroke-dasharray:6 6;opacity:.6}
+.c-lbl{fill:var(--text);font:700 15px "JetBrains Mono",monospace}
+.c-sub{fill:var(--muted);font:italic 600 14px "Fraunces",serif}
+.c-box{stroke:none}
+.c-glab{fill:#fff;font:700 16px "JetBrains Mono",monospace;text-anchor:middle;dominant-baseline:central}
+.c-ctl{fill:var(--text)}
+.c-tgt{fill:none;stroke:var(--text);stroke-width:2.5}
+.c-vline{stroke:var(--text);stroke-width:2.5}
+.c-meter{fill:var(--panel2);stroke:var(--text);stroke-width:2}
+.c-cl{stroke:var(--yellow);stroke-width:2;stroke-dasharray:4 4}
+.c-bit{fill:var(--yellow);font:700 15px "JetBrains Mono",monospace;text-anchor:middle}
+.sd-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.sd-grid{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:1rem;align-items:start}
+@media (max-width:1000px){.sd-grid{grid-template-columns:1fr}}
+.formula{font:700 1.35em "JetBrains Mono",monospace;text-align:center;padding:.8rem;background:var(--panel2);border-radius:.8rem;margin:.4rem 0}
+.bell{text-align:center;color:var(--violet);font-weight:700;min-height:1.4em}
+.steps{list-style:none;padding:0;margin:.6rem 0 0}
+.steps li{padding:.3rem .6rem;border-radius:.5rem;color:var(--muted);transition:background .2s,color .2s}
+.steps li.now{background:var(--panel2);color:var(--text);font-weight:700}
+.steps li.done{color:var(--text)}
+.channel{position:relative;height:2.6em;margin:.8rem 0;border-top:3px dashed var(--line);border-bottom:3px dashed var(--line)}
+.token{position:absolute;top:50%;left:4%;transform:translate(-50%,-50%);width:1.6em;height:1.6em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--cyan));box-shadow:0 0 16px var(--cyan);opacity:0}
+.token.fly{animation:fly .8s ease-in-out forwards}
+@keyframes fly{0%{left:4%;opacity:1}100%{left:96%;opacity:1}}
+.sd-cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0}
+.sd-cards .card-btn{flex-direction:column;text-align:center;gap:.3rem}
+.decoded{font-size:3em;text-align:center;min-height:1.4em}
+.bits{font:700 1.6em "JetBrains Mono",monospace;text-align:center;color:var(--yellow);min-height:1.3em}
+.msgbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:center;margin:.4rem 0}
+.emo{width:2.2em;height:2.2em;display:grid;place-items:center;border-radius:.6rem;background:var(--panel2);border:3px solid var(--line);font-size:1.6em}
+.emo.cur{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 30%,transparent)}
+.emo.ok{border-color:var(--green)}.emo.bad{border-color:var(--red)}
+.chan-lbl{text-align:center;color:var(--cyan);font-weight:700;font-size:.9em;margin-top:.8rem}
+.legend-emo{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;color:var(--muted);font-weight:700}
+.legend-emo span{font-family:"JetBrains Mono",monospace}
+table.disc{border-collapse:collapse;margin:.4rem auto;width:100%}
+table.disc td,table.disc th{border-bottom:1px solid var(--line);padding:.4rem .6rem;text-align:center}
+table.disc th{color:var(--muted);font-weight:500}
+.timer{font:700 1.4em "JetBrains Mono",monospace;color:var(--yellow)}
+
+/* ===================== astro theme ===================== */
+body{background:
+  radial-gradient(ellipse 60% 45% at 12% 8%, rgba(227,107,174,.16), transparent 70%),
+  radial-gradient(ellipse 50% 40% at 88% 22%, rgba(143,211,255,.13), transparent 70%),
+  radial-gradient(ellipse 70% 50% at 50% 105%, rgba(185,164,255,.14), transparent 70%),
+  var(--bg);background-attachment:fixed}
+body.light{background:
+  radial-gradient(ellipse 60% 45% at 12% 8%, rgba(184,53,122,.07), transparent 70%),
+  radial-gradient(ellipse 50% 40% at 88% 22%, rgba(31,111,178,.08), transparent 70%),
+  var(--bg);background-attachment:fixed}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1}
+header{background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{font-family:"Fraunces",serif;font-weight:600;letter-spacing:-.01em}
+.brand .dot{background:radial-gradient(circle at 35% 35%,#fff,var(--yellow) 45%,transparent 72%);box-shadow:0 0 18px var(--yellow)}
+h1,h2,h3,.pl-name,.banner,.big-pts,.verdict{font-family:"Fraunces",serif;letter-spacing:-.015em}
+h2{font-weight:600}
+.card{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ch-num{font-family:"Fraunces",serif;font-style:italic;font-weight:500;letter-spacing:0;color:var(--yellow);font-size:1.05em}
+.duel-card .ch-num{color:var(--pink)}
+.btn{background:var(--yellow);color:var(--ink-on-gold);border-radius:999px;padding:.65rem 1.4rem;box-shadow:0 0 0 0 transparent}
+.btn:hover:not(:disabled){filter:none;box-shadow:0 0 22px color-mix(in srgb,var(--yellow) 55%,transparent)}
+.btn.ghost{border-radius:999px}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.green{background:var(--green);color:#0B1433}
+body.light .btn.green{color:#fff}
+.icon-btn,.score-pill{border-radius:999px}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.fest-badge{border-color:color-mix(in srgb,var(--violet) 60%,transparent)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;align-items:center;min-height:62vh;padding:1rem 0 1.5rem}
+@media (max-width:900px){.hero{grid-template-columns:1fr;min-height:0}}
+.hero h1{font-size:clamp(3rem,7.5vw,6.4rem);font-weight:600;line-height:.95;margin:.35em 0 .15em;font-variation-settings:"opsz" 144}
+.hero .tagline{font-family:"Fraunces",serif;font-style:italic;font-size:clamp(1.3rem,2.2vw,1.9rem);color:var(--cyan);margin:0 0 .8rem}
+.hero .lead{max-width:34em}
+.hero .creator{color:var(--muted);margin:.2rem 0 1.4rem}
+.hero .creator b{color:var(--text)}
+.globe svg{width:100%;max-width:520px;display:block;margin:0 auto;overflow:visible}
+.section-title{font-family:"Fraunces",serif;font-size:1.7em;font-weight:600;margin:1.6rem 0 .2rem}
+.section-sub{color:var(--muted);margin:0 0 .4rem}
+
+/* chapter cards as star-chart entries */
+.cards{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.cards{grid-template-columns:1fr}}
+body.light .btn.ghost{color:var(--text)}
+.ch-card{position:relative;overflow:hidden;padding:1.4rem 1.4rem 1.2rem}
+.ch-card .glyph{width:64px;height:64px;color:var(--yellow);margin-bottom:.2rem}
+.ch-card .glyph *{vector-effect:non-scaling-stroke}
+.ch-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--yellow) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--yellow) 25%,transparent),var(--shadow)}
+.ch-card.duel-card{border:1px solid color-mix(in srgb,var(--pink) 55%,transparent);
+  background:linear-gradient(110deg,color-mix(in srgb,var(--cyan) 14%,var(--panel)),var(--panel) 45%,color-mix(in srgb,var(--pink) 16%,var(--panel)))}
+.ch-card.duel-card .glyph{color:var(--pink)}
+
+/* Bloch sphere as celestial globe */
+.sg0{stop-color:var(--sg0)}.sg1{stop-color:var(--sg1)}.sg2{stop-color:var(--sg2)}
+.h0{stop-color:var(--halo)}.h1{stop-color:transparent}
+.b-out{fill:url(#sphG);stroke:color-mix(in srgb,var(--cyan) 40%,transparent);stroke-width:1.5}
+.b-grat{fill:none;stroke:color-mix(in srgb,var(--cyan) 22%,transparent);stroke-width:1}
+.b-gratb{fill:none;stroke:color-mix(in srgb,var(--cyan) 12%,transparent);stroke-width:1;stroke-dasharray:2 5}
+.b-front{stroke:color-mix(in srgb,var(--cyan) 55%,transparent);opacity:1}
+.b-back{stroke:color-mix(in srgb,var(--cyan) 30%,transparent);opacity:1}
+.b-mer{stroke:color-mix(in srgb,var(--cyan) 28%,transparent)}
+.b-axis{stroke:color-mix(in srgb,var(--text) 22%,transparent)}
+.b-lbl{fill:var(--muted)}
+.b-arrow{stroke:var(--yellow);stroke-width:5}
+.b-arrow-glow{stroke:var(--yellow);stroke-width:14;stroke-linecap:round;opacity:.28}
+.b-head{fill:var(--yellow)}
+.b-spark{fill:#FFF8E1}
+body.light .b-spark{fill:#FFFFFF}
+.b-target{stroke:var(--pink)}
+.b-target-head{stroke:var(--pink)}
+.bar>i{background:var(--cyan)}
+.tug .tz{color:#0B1433}
+body.light .tug .tz{color:#fff}
+.gbox{border-radius:.55rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.gate-btn,.card-btn{background:var(--panel2)}
+.emo{border-radius:50%}
+.qcard .who{font-family:"Fraunces",serif;font-style:italic;font-weight:600;font-size:.95em;letter-spacing:0}
+.turn-flag{font-family:"Fraunces",serif;font-style:italic;font-weight:600}
+.pl-goal b,.p0 .pl-goal b,.p1 .pl-goal b{font-family:"JetBrains Mono",monospace}
+.modal{background:rgba(5,8,28,.72);backdrop-filter:blur(4px)}
+.stars{color:var(--yellow);text-shadow:0 0 18px color-mix(in srgb,var(--yellow) 60%,transparent)}
+.fact{border-left-color:var(--violet)}
+footer{border-top-color:var(--line)}
+/* shooting stars on wins */
+.meteor{position:fixed;z-index:30;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--yellow);pointer-events:none}
+.meteor::after{content:"";position:absolute;right:0;top:50%;width:120px;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--yellow) 80%,#fff))}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.meteor{display:none}}
+
+/* ask the professor */
+.prof-btn{position:fixed;right:1.2rem;bottom:1.2rem;z-index:15;display:flex;align-items:center;gap:.6rem;padding:.35rem 1.1rem .35rem .35rem;border-radius:999px;
+  background:var(--panel);border:1px solid color-mix(in srgb,var(--yellow) 55%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-family:"Fraunces",serif;font-weight:600;font-size:1.05em;transition:transform .15s,box-shadow .15s}
+.prof-btn:hover{transform:translateY(-2px);box-shadow:0 0 24px color-mix(in srgb,var(--yellow) 45%,transparent),var(--shadow)}
+.prof-btn[hidden]{display:none}
+.prof-btn svg{width:3.2em;height:3.2em;flex:none}
+main{padding-bottom:6rem}
+.modal .card{--modal-bg:color-mix(in srgb,var(--bg) 86%,#3A4690);background:var(--modal-bg)}
+body.light .modal .card{--modal-bg:#F7F9FE}
+.modal .card.theory{max-width:780px;text-align:left;max-height:88vh;overflow-y:auto}
+.theory-head{display:flex;gap:1rem;align-items:center;margin-bottom:.4rem}
+.theory-head svg{width:76px;height:76px;flex:none}
+.theory-head h2{margin:0}
+.theory-head .sub{color:var(--muted);font-style:italic;font-family:"Fraunces",serif}
+.theory h3{font-size:1.2em;margin:1.2rem 0 .3rem;color:var(--yellow)}
+.theory p,.theory li{max-width:62ch}
+.theory ul{padding-left:1.2em;margin:.3rem 0}
+.theory li{margin-bottom:.3rem}
+.theory .eq{font-family:"JetBrains Mono",monospace;font-weight:700;background:var(--panel2);border-radius:.6rem;padding:.5rem .8rem;margin:.5rem 0;display:inline-block}
+.theory .close-row{display:flex;justify-content:flex-end;margin-top:1rem;position:sticky;bottom:-1.3rem;padding:.6rem 0;background:linear-gradient(transparent,var(--modal-bg) 40%)}
+
+/* ===================== theme 3: quantum lab (pastel) ===================== */
+body.theme-lab{
+  --bg:#F8F3FA; --panel:rgba(255,255,255,.82); --panel2:#F1ECFA; --line:rgba(122,104,180,.20); --text:#2F2A52; --muted:#67628C;
+  --cyan:#3A8CC4; --pink:#D2558E; --yellow:#C26E30; --green:#2E9970; --violet:#7D62CF; --red:#D24B4B;
+  --shadow:0 12px 30px rgba(110,90,170,.14);
+  --sg0:#FFFFFF; --sg1:#ECE6FB; --sg2:#CFC4F2; --halo:rgba(125,98,207,.16); --ink-on-gold:#3A2440;
+  background:
+    radial-gradient(ellipse 45% 40% at 8% 12%, rgba(168,230,207,.55), transparent 70%),
+    radial-gradient(ellipse 40% 38% at 92% 18%, rgba(247,178,207,.50), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 95%, rgba(201,184,242,.55), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 15% 90%, rgba(255,203,164,.45), transparent 70%),
+    var(--bg);background-attachment:fixed}
+body.theme-lab h1,body.theme-lab h2,body.theme-lab h3,body.theme-lab .brand,body.theme-lab .pl-name,body.theme-lab .banner,body.theme-lab .big-pts,body.theme-lab .verdict,
+body.theme-lab .section-title,body.theme-lab .prof-btn,body.theme-lab .ch-num,body.theme-lab .tagline,body.theme-lab .qcard .who,body.theme-lab .turn-flag,
+body.theme-lab .theory-head .sub,body.theme-lab .zone-lbl{font-family:"Fredoka",sans-serif;font-style:normal;letter-spacing:0}
+body.theme-lab .hero h1{font-weight:700;color:#3B2F6E;font-size:clamp(3rem,7vw,6rem)}
+body.theme-lab .tagline{color:var(--violet);font-weight:500}
+body.theme-lab .ch-num{color:#B5652A;font-weight:600}
+body.theme-lab .card,body.theme-lab .gate-btn,body.theme-lab .card-btn{border-radius:1.4rem}
+body.theme-lab .card{border-color:rgba(122,104,180,.16)}
+body.theme-lab .btn{background:linear-gradient(135deg,#FFC9A8,#F7B2CF);color:var(--ink-on-gold);font-family:"Fredoka",sans-serif;font-weight:600}
+body.theme-lab .btn:hover:not(:disabled){box-shadow:0 0 22px rgba(247,178,207,.8)}
+body.theme-lab .btn.ghost{background:rgba(255,255,255,.7);color:var(--text)}
+body.theme-lab .btn.pink{background:linear-gradient(135deg,#F7B2CF,#E58FB8);color:#3A1730}
+body.theme-lab .btn.green{background:linear-gradient(135deg,#B8EBD6,#8FDCC0);color:#173D30}
+body.theme-lab .brand .dot{background:radial-gradient(circle at 35% 35%,#fff,#C9B8F2 50%,#A9D6F5);box-shadow:0 0 14px #C9B8F2}
+body.theme-lab .modal .card{--modal-bg:#FFFFFF}
+body.theme-lab .modal{background:rgba(60,50,100,.35)}
+body.theme-lab .b-spark{fill:#FFFFFF}
+body.theme-lab .tug .tz{color:#fff}
+body.theme-lab .fest-badge{background:rgba(255,255,255,.7)}
+body.theme-lab .ch-card .glyph{color:#B5652A}
+body.theme-lab .hero h1,body.theme-lab .hero .tagline,body.theme-lab .hero .lead,body.theme-lab .section-title,body.theme-lab .section-sub,body.theme-lab main>section>h2,body.theme-lab .story,body.theme-lab .ch-num:not(.ch-card .ch-num){text-shadow:0 0 6px var(--bg),0 0 14px var(--bg),0 0 22px var(--bg)}
+body.theme-lab .meteor{background:#C9B8F2;box-shadow:0 0 8px 2px #F7B2CF}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header>
+  <div class="brand" onclick="go('home')"><span class="dot"></span>Quantum Cool Quest</div>
+  <span class="fest-tag">Catania Qiskit Fall Fest</span>
+  <div class="spacer"></div>
+  <span class="score-pill" id="totalPill">Punti: 0</span>
+  <button class="icon-btn" onclick="go('home')">⌂ Menu</button>
+  <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Cambia stile grafico: Notte stellata, Carta celeste (chiaro, utile con il proiettore), Laboratorio quantistico (pastello)">◐ Notte stellata</button>
+  <button class="icon-btn" onclick="toggleFS()">⛶ Schermo intero</button>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view active" id="v-home">
+  <div class="hero">
+    <div>
+      <div class="fest-badge">⚛ Un gioco del Catania Qiskit Fall Fest</div>
+      <h1>Quantum Cool Quest</h1>
+      <p class="tagline">Un viaggio tra i qubit</p>
+      <p class="lead">Guida un qubit con le porte quantistiche, scopri che cosa succede quando lo misuri, smaschera una spia, teletrasporta uno stato da Alice a Bob, invia due bit con un solo qubit e, alla fine, sfida un avversario in un duello quantistico.</p>
+      <div class="row" style="margin-top:1.2rem"><button class="btn big" onclick="go('c1')">Inizia il viaggio</button><button class="btn ghost big" onclick="go('duel')">Gioca in due</button></div>
+    </div>
+    <div class="globe" aria-hidden="true"><svg id="heroGlobe" viewBox="-170 -170 340 340"></svg></div>
+  </div>
+  <h2 class="section-title">Le tappe del viaggio</h2>
+  <p class="section-sub">Sei tappe, da affrontare in ordine o liberamente.</p>
+  <div class="cards">
+    <div class="card ch-card" onclick="go('c1')">
+      <svg class="glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="44" cy="20" r="6" fill="currentColor" fill-opacity=".25"/><path d="M39 24 L10 50M41 27 L18 54M36 22 L8 42" opacity=".7"/><circle cx="14" cy="14" r="1.5" fill="currentColor"/><circle cx="54" cy="46" r="1.5" fill="currentColor"/></svg>
+      <div class="ch-num">Capitolo 1</div>
+      <h3>Pilota il qubit</h3>
+      <p>Dodici rompicapo sulla sfera di Bloch: porta la freccia sul bersaglio con le porte X, Y, Z, H, S, S†, R e R†.</p>
+      <div class="prog" id="prog1"></div>
+    </div>
+    <div class="card ch-card" onclick="go('c2')">
+      <svg class="glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(-20 32 32)" opacity=".55"/><circle cx="14" cy="38" r="6" fill="currentColor" fill-opacity=".3"/><circle cx="50" cy="26" r="4" fill="currentColor"/><path d="M32 6v6M32 52v6" stroke-linecap="round" opacity=".5"/></svg>
+      <div class="ch-num">Capitolo 2</div>
+      <h3>Il dado quantistico</h3>
+      <p>Guarda il circuito, prevedi la probabilità di ottenere 0 e poi misura il qubit 100 volte. Quanto ti sei avvicinato?</p>
+      <div class="prog" id="prog2"></div>
+    </div>
+    <div class="card ch-card" onclick="go('c3')">
+      <svg class="glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 30 L44 14 L48 22 L16 38 Z" fill="currentColor" fill-opacity=".2"/><path d="M30 30 L22 56M30 30 L38 56M30 30 L30 52"/><circle cx="54" cy="10" r="2" fill="currentColor"/><path d="M50 30h8M54 26v8" opacity=".6"/></svg>
+      <div class="ch-num">Capitolo 3</div>
+      <h3>Caccia alla spia</h3>
+      <p>Alice ti invia una chiave segreta con dei fotoni (protocollo BB84). Eva sta ascoltando? Gli errori la tradiranno.</p>
+      <div class="prog" id="prog3"></div>
+    </div>
+    <div class="card ch-card" onclick="go('c4')">
+      <svg class="glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="46" r="5" fill="currentColor" fill-opacity=".3"/><circle cx="52" cy="18" r="5" fill="currentColor"/><path d="M16 42 C 26 20, 38 44, 48 22" stroke-dasharray="3 4"/><path d="M8 20l4 4M8 24l4-4M52 46l4 4M52 50l4-4" opacity=".5"/></svg>
+      <div class="ch-num">Capitolo 4</div>
+      <h3>Teletrasporto quantistico</h3>
+      <p>Alice ha un qubit misterioso e Bob è lontano. Con una coppia entangled e due bit al telefono, lo stato passa da Alice a Bob. Tocca a te fare le correzioni giuste!</p>
+      <div class="prog" id="prog4"></div>
+    </div>
+    <div class="card ch-card" onclick="go('c5')">
+      <svg class="glyph" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="32" cy="32" r="6" fill="currentColor" fill-opacity=".35"/><path d="M32 26 L22 4 M32 26 L42 4 M32 38 L22 60 M32 38 L42 60" opacity=".75"/><circle cx="32" cy="32" r="14" opacity=".35"/></svg>
+      <div class="ch-num">Capitolo 5</div>
+      <h3>Codifica superdensa</h3>
+      <p>Due bit con un solo qubit, spedito su un canale quantistico? Si può, se Alice e Bob condividono una coppia entangled. Scopri il codice in laboratorio, poi sfida il tempo (da soli o a squadre).</p>
+      <div class="prog" id="prog5"></div>
+    </div>
+    <div class="card ch-card duel-card" onclick="go('duel')">
+      <svg class="glyph" viewBox="4 14 80 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="26" cy="44" r="12" style="color:var(--cyan)" stroke="var(--cyan)" fill="var(--cyan)" fill-opacity=".2"/><circle cx="60" cy="38" r="10" fill="currentColor" fill-opacity=".25"/><ellipse cx="60" cy="38" rx="18" ry="5" transform="rotate(-15 60 38)"/><path d="M8 70 Q42 50 76 66" stroke-dasharray="2 5" opacity=".6"/></svg>
+      <div class="ch-num">Sfida a due</div><h3>Duello quantistico</h3>
+      <p>Due squadre, un solo qubit. Squadra Zero vuole che la misura dia 0, Squadra Uno vuole 1. Giocate a turno le vostre carte-porta e tirate il qubit dalla vostra parte!</p>
+      <div class="prog">2 giocatori o 2 squadre</div>
+    </div>
+  </div>
+  <details class="teacher card">
+    <summary>Note per l'insegnante</summary>
+    <ul>
+      <li><b>Sfera di Bloch.</b> In alto c'è |0⟩, in basso |1⟩. Sull'equatore ci sono |+⟩ e |−⟩ (asse x) e |+i⟩ e |−i⟩ (asse y). La sfera è disegnata in prospettiva: la testa della freccia è più grande quando punta verso chi guarda. La probabilità di misurare 0 è P(0) = (1+z)/2, dove z è l'altezza della freccia.</li>
+      <li><b>Porte.</b> Tutte le porte sono rotazioni della sfera. X, Y e Z sono mezzi giri attorno agli assi omonimi; H è un mezzo giro attorno all'asse (x+z)/√2; S e S† sono quarti di giro attorno a z; R = Ry(π/4) e R† = Ry(−π/4). Le fasi globali vengono ignorate, com'è corretto sulla sfera di Bloch.</li>
+      <li><b>Capitolo 2.</b> Il punteggio confronta la stima con la probabilità teorica, non con le frequenze osservate: la differenza tra le due è a sua volta uno spunto di discussione sulle fluttuazioni statistiche.</li>
+      <li><b>Capitolo 3.</b> È una versione semplificata di BB84: si sacrificano per il controllo tutti i bit con base coincidente (nella realtà se ne usa solo una parte) e ci sono soltanto 16 fotoni, per cui a volte una spia "fortunata" passa inosservata. Gli ultimi due round aggiungono rumore sul canale. Nei sistemi reali si interrompe il protocollo sopra una soglia di errore: nell'analisi classica di sicurezza di Shor e Preskill la soglia è intorno all'11%.</li>
+      <li><b>Capitoli 4 e 5 (entanglement).</b> Dietro c'è una vera simulazione a 3 e a 2 qubit con ampiezze complesse. Ogni sfera mostra lo stato <i>ridotto</i> del singolo qubit: quando il qubit è entangled la freccia si accorcia, fino a ridursi a un punto al centro se il qubit, preso da solo, è completamente casuale (massimamente misto). La lunghezza della freccia è la norma del vettore di Bloch; nel gioco non viene mostrata come numero, ma spiegata a parole (freccia intera = stato puro; freccia accorciata o nulla = qubit entangled con gli altri). Attenzione a non confonderla con la casualità della misura in 0/1: |+⟩ ha la freccia intera, eppure può essere misurato in 0 o 1 con la stessa probabilità.</li>
+      <li><b>Teletrasporto.</b> Convenzione: Alice misura q0 (bit m0) e q1 (bit m1); Bob applica X se m1 = 1 e Z se m0 = 1. Dopo la misura e prima della telefonata, la sfera di Bob mostra lo stato <i>medio</i> sui quattro esiti, cioè quello che Bob può descrivere senza conoscere i bit: un punto al centro. È il modo grafico per mostrare che non si comunica più veloce della luce. Gli stati da teletrasportare sono scelti fuori dagli assi, per non ridurre il gioco a casi banali.</li>
+      <li><b>Codifica superdensa.</b> Alice e Bob condividono (|00⟩+|11⟩)/√2. Alice applica I, X, Z o Y al suo qubit e lo invia a Bob su un canale quantistico (per esempio un fotone in fibra ottica); Bob decodifica con CNOT e H e misura. Gli stati a due qubit sono mostrati a meno di una fase globale (per esempio Y produce i(|01⟩−|10⟩)/√2, che si scrive (|01⟩−|10⟩)/√2). Il messaggio da tenere a mente è che un qubit da solo porta al massimo un bit classico (limite di Holevo); il secondo bit "viaggia" grazie all'entanglement condiviso in anticipo.</li>
+      <li><b>Duello.</b> Le carte di entrambe le squadre sono visibili, così la strategia consiste nel prevedere le mosse dell'avversario: per esempio, una squadra che porta il qubit sull'equatore neutralizza le carte X e Y dell'avversario, che lì non cambiano le probabilità. Con "Anteprima" attiva, selezionando una carta si vede dove andrebbe la freccia prima di giocarla: è utile per imparare, si può spegnere per le partite più serie. In modalità "Una misura" la fortuna conta, come in un vero esperimento; in modalità "Probabilità" ogni squadra guadagna punti pari alla sua probabilità di vittoria e il caso non c'entra.</li>
+      <li>Alla LIM, nei capitoli 1–3 i ragazzi possono votare per alzata di mano la mossa successiva. Il pulsante del tema in alto alterna tre stili grafici: Notte stellata, Carta celeste (chiaro: con molti proiettori si legge meglio) e Laboratorio quantistico, in colori pastello, con illustrazioni di circuiti quantistici, chip, modello atomico e del criostato che raffredda i qubit. Anche gli ultimi due temi sono chiari.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- CHAPTER 1 -->
+<section class="view" id="v-c1">
+  <div class="lvl-chips" id="chips"></div>
+  <div class="play">
+    <div class="card bloch-wrap">
+      <svg id="bloch1" viewBox="-160 -160 320 320" aria-label="Sfera di Bloch"></svg>
+      <div class="probs">
+        <span class="mono">P(0)</span><div class="bar"><i id="p0bar"></i></div><span class="mono" id="p0txt"></span>
+        <span class="mono">P(1)</span><div class="bar one"><i id="p1bar"></i></div><span class="mono" id="p1txt"></span>
+      </div>
+      <div class="legend">La freccia con la stella è il tuo qubit, quella tratteggiata è il bersaglio. Ogni punto della superficie della sfera è uno stato del qubit. Le barre dicono con che probabilità otterresti 0 o 1 misurando adesso.</div>
+    </div>
+    <div class="card">
+      <div class="ch-num" id="lvlNum"></div>
+      <h2 id="lvlTitle"></h2>
+      <p class="goal" id="lvlGoal"></p>
+      <div class="circuit" id="circ"></div>
+      <div class="gates" id="gates"></div>
+      <div class="row">
+        <button class="btn ghost" id="undoBtn" onclick="undo()">↶ Annulla</button>
+        <button class="btn ghost" onclick="resetLevel()">⟲ Ricomincia</button>
+        <button class="btn ghost" onclick="showHint()">💡 Aiutino</button>
+      </div>
+      <div class="msg" id="msg1"></div>
+      <div class="hint-box" id="hint1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 2 -->
+<section class="view" id="v-c2">
+  <div class="row" style="justify-content:space-between"><div class="ch-num" id="mRound"></div><div class="score-pill" id="mScore"></div></div>
+  <h2>Prevedi, poi misura</h2>
+  <div class="m-grid">
+    <div class="card">
+      <p style="margin-top:0">Il qubit parte da <b class="mono">|0⟩</b>, attraversa queste porte e poi viene misurato:</p>
+      <div class="circuit" id="mCirc"></div>
+      <p>Secondo te, con che probabilità uscirà <b class="mono">0</b>?</p>
+      <div class="guess-val" id="guessVal">50%</div>
+      <input type="range" id="guess" min="0" max="100" value="50" oninput="document.getElementById('guessVal').textContent=this.value+'%'">
+      <div class="row" style="margin-top:1rem">
+        <button class="btn" id="measureBtn" onclick="measure()">📏 Misura 100 volte</button>
+        <button class="btn ghost" id="nextM" onclick="nextRound()" style="display:none">Avanti →</button>
+      </div>
+      <div class="shots" id="shots"></div>
+      <div class="hist">
+        <span class="mono">0</span><div class="bar"><i id="h0"></i></div><span class="mono" id="h0t">0</span>
+        <span class="mono">1</span><div class="bar one"><i id="h1"></i></div><span class="mono" id="h1t">0</span>
+      </div>
+    </div>
+    <div class="card" id="mReveal"></div>
+  </div>
+</section>
+
+<!-- CHAPTER 3 -->
+<section class="view" id="v-c3">
+  <div class="row" style="justify-content:space-between"><div class="ch-num" id="bRound"></div><div class="score-pill" id="bScore"></div></div>
+  <h2>Caccia alla spia <span class="tag noise" id="noiseTag" style="display:none">canale rumoroso</span></h2>
+  <p class="story" id="bStory"></p>
+  <div class="card bb-wrap"><table class="bb" id="bbTable"></table></div>
+  <div class="row" style="margin-top:1rem" id="bActions"></div>
+  <div class="card" id="bVerdict" style="margin-top:1rem;display:none"></div>
+  <p class="legend">Basi: <span class="kbd">+</span> (dritta: distingue |0⟩ da |1⟩) e <span class="kbd">×</span> (diagonale: distingue |+⟩ da |−⟩). Se misuri un fotone nella base sbagliata ottieni 0 o 1 a caso, e il fotone viene modificato.</p>
+</section>
+
+<!-- CHAPTER 4: TELEPORTATION -->
+<section class="view" id="v-c4">
+  <div class="row" style="justify-content:space-between"><div class="ch-num" id="tRound"></div><div class="score-pill" id="tScore"></div></div>
+  <h2>Teletrasporto quantistico</h2>
+  <div class="tele-stage" id="tStage">
+    <div class="zone alice-zone">
+      <div class="zone-lbl">Laboratorio di Alice</div>
+      <div class="zone-cards">
+        <div class="card qcard alice" id="tc0"><h4>q0 · lo stato misterioso |ψ⟩</h4><svg id="tq0" viewBox="-160 -160 320 320"></svg><div class="len" id="tl0"></div></div>
+        <div class="card qcard alice" id="tc1"><div class="pair-tag" id="pt1"></div><h4>q1 · qubit di Alice</h4><svg id="tq1" viewBox="-160 -160 320 320"></svg><div class="len" id="tl1"></div></div>
+      </div>
+    </div>
+    <div class="zone bob-zone">
+      <div class="zone-lbl">Laboratorio di Bob, molto lontano</div>
+      <div class="zone-cards">
+        <div class="card qcard bob" id="tc2"><div class="pair-tag" id="pt2"></div><h4>q2 · qubit di Bob</h4><svg id="tq2" viewBox="-160 -160 320 320"></svg><div class="len" id="tl2"></div></div>
+      </div>
+    </div>
+    <svg class="tlinks" id="tLinks" aria-hidden="true"></svg>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <p class="story" id="tStory" style="margin-top:0"></p>
+    <div class="row" id="tActions"></div>
+    <div class="msg" id="tMsg"></div>
+    <div class="circ-svg" id="tCirc"></div>
+  </div>
+</section>
+
+<!-- CHAPTER 5: SUPERDENSE CODING -->
+<section class="view" id="v-c5">
+  <h2>Codifica superdensa</h2>
+  <div class="sd-tabs" id="sdTabs"></div>
+  <div id="sdTop"></div>
+  <div class="sd-grid">
+    <div class="card qcard alice"><div class="who">Alice</div><h4>Il qubit di Alice</h4><svg id="sq0" viewBox="-160 -160 320 320"></svg><div class="len" id="sl0"></div>
+      <div class="sd-cards" id="sdCards"></div>
+      <button class="btn big" id="sdSend" onclick="sdSend()" style="width:100%">📨 Invia il qubit a Bob</button>
+    </div>
+    <div class="card">
+      <div class="legend" style="margin-top:0;text-align:center">Stato dei due qubit (Alice, Bob)</div>
+      <div class="formula" id="sdFormula"></div>
+      <div class="bell" id="sdBell"></div>
+      <div class="chan-lbl">Canale quantistico: viaggia un qubit</div>
+      <div class="channel"><div class="token" id="sdToken"></div></div>
+      <ol class="steps" id="sdSteps"></ol>
+      <div class="msg" id="sdMsg"></div>
+    </div>
+    <div class="card qcard bob"><div class="who">Bob</div><h4>Il qubit di Bob</h4><svg id="sq1" viewBox="-160 -160 320 320"></svg><div class="len" id="sl1"></div>
+      <div class="legend">Bit ricevuti</div><div class="bits" id="sdBits"></div><div class="decoded" id="sdEmo"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem" id="sdBottom"></div>
+</section>
+
+<!-- DUEL -->
+<section class="view" id="v-duel">
+  <div id="duelSetup">
+    <h2>Duello quantistico</h2>
+    <div class="setup-grid">
+      <div class="card">
+        <div class="field"><label>Nome di chi vuole <span class="mono" style="color:var(--cyan)">0</span></label><input id="nm0" maxlength="20"></div>
+        <div class="field"><label>Nome di chi vuole <span class="mono" style="color:var(--pink)">1</span></label><input id="nm1" maxlength="20"></div>
+        <div class="field"><label>Numero di round</label><div class="seg" id="segRounds"></div></div>
+        <div class="field"><label>Carte giocate da ciascuno per round</label><div class="seg" id="segMoves"></div></div>
+        <div class="field"><label>Punteggio</label><div class="seg" id="segMode"></div>
+          <span class="help" id="modeHelp"></span></div>
+        <div class="field"><label>Anteprima della mossa</label><div class="seg" id="segPrev"></div>
+          <span class="help">Con l'anteprima attiva, selezionando una carta si vede dove andrebbe la freccia prima di giocarla.</span></div>
+        <button class="btn big" onclick="startDuel()">▶ Inizia il duello</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Regole</h3>
+        <ul class="rules">
+          <li>C'è un solo qubit, condiviso. A ogni round parte da un punto a caso dell'equatore: all'inizio può essere misurato in 0 o 1 con la stessa probabilità.</li>
+          <li>Ogni squadra ha in mano 3 <b>carte-porta</b>. Al proprio turno ne gioca una: la porta viene applicata al qubit e si pesca una carta nuova.</li>
+          <li>Le carte di tutti sono scoperte: guarda anche quelle dell'avversario e prova a prevedere la sua prossima mossa!</li>
+          <li>Quando tutti hanno giocato le loro carte, il qubit viene <b>misurato</b>. Se esce 0 vince Squadra Zero, se esce 1 vince Squadra Uno.</li>
+          <li>La carta 📏 è speciale: misura il qubit a metà partita e lo fa collassare su |0⟩ o su |1⟩. È un azzardo!</li>
+          <li>A ogni round si alterna chi comincia.</li>
+        </ul>
+        <div class="fact"><b>Consiglio:</b> sull'equatore le carte X e Y non cambiano le probabilità, mentre H trasforma la fase in probabilità: |+⟩ diventa |0⟩, ma |−⟩ diventa |1⟩. La fase conta!</div>
+      </div>
+    </div>
+  </div>
+  <div id="duelGame" style="display:none">
+    <div class="duel">
+      <div class="card pl p0" id="pl0"></div>
+      <div class="card center">
+        <div class="d-head"><span id="dRound"></span><span id="dMoves"></span></div>
+        <div class="bloch-wrap"><svg id="blochD" viewBox="-160 -160 320 320" aria-label="Sfera di Bloch"></svg></div>
+        <div class="tug"><div class="tz" id="tz"></div><div class="tu" id="tu"></div></div>
+        <div class="tug-lbl"><span id="tzl"></span><span id="tul"></span></div>
+        <div class="circuit" id="dCirc"></div>
+        <div class="banner" id="dBanner"></div>
+        <div class="row" style="justify-content:center" id="dAction"></div>
+        <div class="msg" id="dMsg"></div>
+      </div>
+      <div class="card pl p1" id="pl1"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><a href="index.html" style="color:inherit;text-underline-offset:.22em">Sala giochi</a><br>Quantum Cool Quest, creato da <b>Caterina Viola</b> per il <b>Catania Qiskit Fall Fest</b>.</footer>
+
+<button class="prof-btn" id="profBtn" hidden onclick="askProf()" aria-label="Chiedi alla prof: la teoria di questo capitolo"><svg viewBox="0 0 128 128" aria-hidden="true">
+<defs>
+<clipPath id="avClip"><circle cx="64" cy="64" r="61"/></clipPath>
+<linearGradient id="avHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C99A62"/><stop offset=".5" stop-color="#D8AE76"/><stop offset="1" stop-color="#E6C08C"/></linearGradient>
+<linearGradient id="avShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6DECB"/><stop offset="1" stop-color="#86C9B2"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="62" fill="#E7EAF2"/>
+<g clip-path="url(#avClip)">
+  <!-- hair, back layer -->
+  <path d="M30 60 C26 34 42 16 64 16 C87 16 101 33 98 60 C97 78 100 96 104 118 L24 118 C28 96 31 78 30 60Z" fill="url(#avHair)"/>
+  <!-- neck -->
+  <path d="M55 82 L55 96 L73 96 L73 82Z" fill="#EBC3A6"/>
+  <!-- shirt -->
+  <path d="M22 128 C22 108 34 98 48 95 L64 104 L80 95 C94 98 106 108 106 128Z" fill="url(#avShirt)"/>
+  <path d="M48 95 L56 92 L64 104 L58 113Z" fill="#B6E6D6" stroke="#7BBDA6" stroke-width="1"/>
+  <path d="M80 95 L72 92 L64 104 L70 113Z" fill="#B6E6D6" stroke="#7BBDA6" stroke-width="1"/>
+  <line x1="64" y1="104" x2="64" y2="128" stroke="#7BBDA6" stroke-width="1"/>
+  <circle cx="64" cy="108" r="1.8" fill="#D9F2EA" stroke="#7BBDA6" stroke-width=".8"/>
+  <circle cx="64" cy="119" r="1.8" fill="#D9F2EA" stroke="#7BBDA6" stroke-width=".8"/>
+  <!-- face -->
+  <path d="M42 54 C42 38 52 30 64 30 C77 30 86 38 86 54 C86 70 77 84 64 85 C51 84 42 70 42 54Z" fill="#F6D7C1"/>
+  <!-- ear with pearl (viewer's left, hair tucked) -->
+  <ellipse cx="42" cy="58" rx="4" ry="6" fill="#F0CBB2"/>
+  <circle cx="42" cy="66" r="2.3" fill="#FFFFFF" stroke="#D9DCE6" stroke-width=".6"/>
+  <!-- hair, front strands -->
+  <path d="M64 21 C50 21 40 30 38 46 C37 55 38 62 38 62 C36 50 42 38 52 34 C56 33 60 30 64 26Z" fill="#CFA36B"/>
+  <path d="M60 22 C74 18 90 26 92 46 C93 60 92 74 96 92 C98 104 100 114 102 128 L86 128 C86 112 88 98 87 84 C86 70 87 58 84 46 C81 36 72 30 60 28Z" fill="url(#avHair)"/>
+  <path d="M38 62 C37 74 34 92 30 110 L26 128 L40 128 C40 112 42 98 42 86 C42 78 40 70 38 62Z" fill="url(#avHair)"/>
+  <path d="M66 24 C78 26 86 34 88 46" fill="none" stroke="#EED2A6" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  <path d="M92 70 C93 84 95 98 98 112" fill="none" stroke="#B88A55" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+  <!-- brows -->
+  <path d="M48 47 C51 44 56 43 59 45" fill="none" stroke="#9A7650" stroke-width="2" stroke-linecap="round"/>
+  <path d="M69 45 C72 43 77 44 80 47" fill="none" stroke="#9A7650" stroke-width="2" stroke-linecap="round"/>
+  <!-- eyes -->
+  <ellipse cx="54" cy="53" rx="4.3" ry="3.4" fill="#FFFFFF"/>
+  <ellipse cx="74" cy="53" rx="4.3" ry="3.4" fill="#FFFFFF"/>
+  <circle cx="54.4" cy="53.3" r="2.6" fill="#6F8FA8"/><circle cx="74.4" cy="53.3" r="2.6" fill="#6F8FA8"/>
+  <circle cx="54.6" cy="53.4" r="1.2" fill="#22303F"/><circle cx="74.6" cy="53.4" r="1.2" fill="#22303F"/>
+  <circle cx="55.4" cy="52.4" r=".7" fill="#FFFFFF"/><circle cx="75.4" cy="52.4" r=".7" fill="#FFFFFF"/>
+  <path d="M49.5 51.6 C52 49.2 57 49.2 58.6 51.8" fill="none" stroke="#5A4636" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M69.4 51.8 C71 49.2 76 49.2 78.5 51.6" fill="none" stroke="#5A4636" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- nose -->
+  <path d="M64 56 C63 61 62 63 64 64.5" fill="none" stroke="#D9A88C" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- cheeks -->
+  <ellipse cx="50" cy="64" rx="4" ry="2.4" fill="#F2A79D" opacity=".45"/>
+  <ellipse cx="78" cy="64" rx="4" ry="2.4" fill="#F2A79D" opacity=".45"/>
+  <!-- smile with teeth -->
+  <path d="M54 68 C58 76 70 76 74 68 C68 70 60 70 54 68Z" fill="#B85A5E"/>
+  <path d="M55.5 68.6 C60 70.2 68 70.2 72.5 68.6 C71.8 71 56.2 71 55.5 68.6Z" fill="#FFFFFF"/>
+  <path d="M54 68 C58 76 70 76 74 68" fill="none" stroke="#C26B6E" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- raised hand with index finger -->
+  <path d="M104 128 L104 104 C104 98 106 94 108 92" fill="none" stroke="#93D1BC" stroke-width="13" stroke-linecap="round"/>
+  <rect x="101" y="74" width="12" height="20" rx="5.5" fill="#F3CFB4"/>
+  <rect x="104.2" y="56" width="6.2" height="22" rx="3.1" fill="#F3CFB4"/>
+  <ellipse cx="101.5" cy="83" rx="3.6" ry="2.6" fill="#EDC2A5" transform="rotate(-25 101.5 83)"/>
+  <line x1="106" y1="82" x2="110" y2="82" stroke="#E2B396" stroke-width="1" stroke-linecap="round"/>
+</g>
+<circle cx="64" cy="64" r="61.5" fill="none" stroke="#F5C76B" stroke-width="3"/>
+<path d="M115 40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z" fill="#F5C76B"/>
+</svg><span>Chiedi alla prof</span></button>
+
+<div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+
+<script>
+/* ---------- utilities ---------- */
+const $ = id => document.getElementById(id);
+const PI=Math.PI, S2=Math.SQRT1_2;
+const store = {
+  get(k,d){try{const v=localStorage.getItem('qq_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('qq_'+k,JSON.stringify(v))}catch(e){}}
+};
+const THEMES=[['','Notte stellata'],['light','Carta celeste'],['theme-lab','Laboratorio quantistico']];
+let themeIdx=store.get('theme',store.get('light',false)?1:0);
+function applyTheme(i){themeIdx=((i%3)+3)%3;document.body.classList.remove('light','theme-lab');
+  if(THEMES[themeIdx][0])document.body.classList.add(THEMES[themeIdx][0]);
+  store.set('theme',themeIdx);const b=$('themeBtn');if(b)b.textContent='◐ '+THEMES[themeIdx][1];
+  if(window.onThemeChange)window.onThemeChange();}
+function toggleTheme(){applyTheme(themeIdx+1)}
+applyTheme(themeIdx);
+function toggleFS(){
+  try{
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen().catch(()=>{});
+  }catch(e){}
+}
+function go(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+  $('v-'+v).classList.add('active');
+  curView=v;$('profBtn').hidden=(v==='home');
+  if(v==='home')updateHome();
+  if(v==='c1')loadLevel(curLevel);
+  if(v==='c2'&&!mStarted)startMeasure();
+  if(v==='c3'&&!bStarted)startBB();
+  if(v==='duel')showSetup();
+  if(v==='c4'){if(!T)startTele();else renderTele()}
+  if(v==='c5'){if(!SD)sdInit();else sdRender()}
+  window.scrollTo(0,0);
+}
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- qubit geometry (full Bloch sphere) ---------- */
+const V={'0':[0,0,1],'1':[0,0,-1],'+':[1,0,0],'-':[-1,0,0],'+i':[0,1,0],'-i':[0,-1,0]};
+const NAMES=[['0','|0⟩'],['1','|1⟩'],['+','|+⟩'],['-','|−⟩'],['+i','|+i⟩'],['-i','|−i⟩']];
+const polar=(th,ph)=>{const t=th*PI/180,p=(ph||0)*PI/180;return [Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)]};
+const close=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<1e-6;
+const clean=v=>v.map(x=>Math.abs(x)<1e-12?0:Math.round(x*1e12)/1e12);
+function vname(v){
+  for(const [k,n] of NAMES)if(close(v,V[k]))return n;
+  const th=Math.round(Math.acos(Math.max(-1,Math.min(1,v[2])))*180/PI);
+  let ph=Math.round(Math.atan2(v[1],v[0])*180/PI);if(ph<0)ph+=360;
+  return (Math.abs(v[1])<1e-6&&v[0]>=0)?`θ=${th}°`:`θ=${th}°, φ=${ph}°`;
+}
+const GATES = {
+  X:{lab:'X',axis:[1,0,0],ang:PI,color:'#D9548F',desc:'Mezzo giro attorno all\'asse x: scambia |0⟩ e |1⟩ (il NOT)'},
+  Y:{lab:'Y',axis:[0,1,0],ang:PI,color:'#E08A2E',desc:'Mezzo giro attorno all\'asse y: |0⟩↔|1⟩ e |+⟩↔|−⟩'},
+  Z:{lab:'Z',axis:[0,0,1],ang:PI,color:'#7C6BE8',desc:'Mezzo giro attorno all\'asse z: cambia la fase, |+⟩↔|−⟩'},
+  H:{lab:'H',axis:[S2,0,S2],ang:PI,color:'#2F98D6',desc:'Hadamard: |0⟩↔|+⟩ e |1⟩↔|−⟩'},
+  S:{lab:'S',axis:[0,0,1],ang:PI/2,color:'#A07AE6',desc:'Quarto di giro attorno a z: |+⟩→|+i⟩→|−⟩'},
+  Sd:{lab:'S†',axis:[0,0,1],ang:-PI/2,color:'#6A50BE',desc:'Quarto di giro all\'indietro: |+⟩→|−i⟩→|−⟩'},
+  R:{lab:'R',axis:[0,1,0],ang:PI/4,color:'#27A37A',desc:'Ry(π/4): inclina la freccia di 45° (da |0⟩ verso |+⟩)'},
+  Rd:{lab:'R†',axis:[0,1,0],ang:-PI/4,color:'#1E7A62',desc:'Ry(−π/4): inclina di 45° nel verso opposto'},
+  I:{lab:'I',axis:[0,0,1],ang:0,color:'#5D6694',desc:'Identità: non fa niente'},
+  M:{lab:'📏',color:'#454E82',desc:'Misura subito: il qubit collassa su |0⟩ o su |1⟩, a caso secondo le probabilità'}
+};
+function rotate(v,n,phi){ // Rodrigues' rotation formula
+  const c=Math.cos(phi),s=Math.sin(phi),d=n[0]*v[0]+n[1]*v[1]+n[2]*v[2];
+  const cr=[n[1]*v[2]-n[2]*v[1],n[2]*v[0]-n[0]*v[2],n[0]*v[1]-n[1]*v[0]];
+  return [0,1,2].map(i=>v[i]*c+cr[i]*s+n[i]*d*(1-c));
+}
+const applyG=(v,g)=>clean(rotate(v,GATES[g].axis,GATES[g].ang));
+const p0of = v => (1+v[2])/2;
+// projection: x toward the viewer (lower-left), y to the right, z up
+const AL=-110*PI/180, BE=18*PI/180, RAD=110;
+function proj(v){
+  const px=v[0]*Math.cos(AL)-v[1]*Math.sin(AL), py=v[0]*Math.sin(AL)+v[1]*Math.cos(AL);
+  const up=v[2]*Math.cos(BE)+py*Math.sin(BE), depth=-py*Math.cos(BE)+v[2]*Math.sin(BE);
+  return [px*RAD,-up*RAD,depth];
+}
+function ring(f,clsF,clsB){
+  let fr='',bk='';const N=96;
+  for(let i=0;i<N;i++){const a=proj(f(2*PI*i/N)),b=proj(f(2*PI*(i+1)/N));
+    const seg=`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+    if(a[2]+b[2]>=0)fr+=seg;else bk+=seg}
+  return `<path class="${clsB}" d="${bk}"/><path class="${clsF}" d="${fr}"/>`;
+}
+const SPHERE_BASE=(()=>{
+  let s=`<defs><radialGradient id="sphG" cx="36%" cy="30%" r="78%"><stop offset="0%" class="sg0"/><stop offset="55%" class="sg1"/><stop offset="100%" class="sg2"/></radialGradient>
+    <radialGradient id="haloG"><stop offset="62%" class="h0"/><stop offset="100%" class="h1"/></radialGradient>
+    <filter id="glowF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+  s+=`<circle cx="0" cy="0" r="${RAD*1.32}" fill="url(#haloG)"/>`;
+  s+=`<circle class="b-out" cx="0" cy="0" r="${RAD}"/>`;
+  for(const z of [-0.5,0.5]){const r=Math.sqrt(1-z*z);s+=ring(t=>[r*Math.cos(t),r*Math.sin(t),z],'b-grat','b-gratb')}
+  s+=ring(t=>[0,Math.cos(t),Math.sin(t)],'b-grat','b-gratb');                     // y-z meridian
+  s+=ring(t=>[Math.cos(t),0,Math.sin(t)],'b-mer','b-back');      // x-z meridian
+  s+=ring(t=>[Math.cos(t),Math.sin(t),0],'b-front','b-back');   // equator
+  for(const a of [[1,0,0],[0,1,0],[0,0,1]]){const p=proj(a),q=proj(a.map(x=>-x));s+=`<line class="b-axis" x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"/>`}
+  const L=[['0','|0⟩','z0'],['1','|1⟩','z1'],['+','|+⟩',''],['-','|−⟩',''],['+i','|+i⟩',''],['-i','|−i⟩','']];
+  for(const [k,t,c] of L){const p=proj(V[k].map(x=>x*1.24));s+=`<text class="b-lbl ${c}" x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}">${t}</text>`}
+  return s;
+})();
+const spark=(x,y,r)=>{const a=r*1.9,b=r*.42;return `<path class="b-spark" d="M${x} ${y-a}L${x+b} ${y-b}L${x+a} ${y}L${x+b} ${y+b}L${x} ${y+a}L${x-b} ${y+b}L${x-a} ${y}L${x-b} ${y-b}Z"/>`};
+function sphereSVG(v,ghost){
+  let s=SPHERE_BASE;
+  if(ghost){const t=proj(ghost);s+=`<line class="b-target" x1="0" y1="0" x2="${t[0]}" y2="${t[1]}"/><circle class="b-target-head" cx="${t[0]}" cy="${t[1]}" r="${12+4*t[2]}"/>`}
+  const p=proj(v),r=8+4*p[2],L=vlenS(v);
+  if(L>0.03){
+    s+=`<line class="b-arrow-glow" x1="0" y1="0" x2="${p[0]}" y2="${p[1]}" filter="url(#glowF)"/>`;
+    s+=`<line class="b-arrow" x1="0" y1="0" x2="${p[0]}" y2="${p[1]}"/>`;
+  }
+  s+=`<circle class="b-head" cx="${p[0]}" cy="${p[1]}" r="${r+5}" opacity=".35" filter="url(#glowF)"/>`;
+  s+=`<circle class="b-head" cx="${p[0]}" cy="${p[1]}" r="${r}" opacity="${0.75+0.25*p[2]}"/>`;
+  s+=spark(p[0],p[1],Math.max(3,r*.55));
+  return s;
+}
+const vlenS=v=>Math.hypot(v[0],v[1],v[2]);
+function animateRot(get,set,g,draw,done){
+  const G=GATES[g],v0=get().slice(),t0=performance.now(),D=Math.abs(G.ang)>=PI?700:500;
+  (function step(t){
+    const u=Math.min(1,(t-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    set(rotate(v0,G.axis,G.ang*e));draw();
+    if(u<1)requestAnimationFrame(step);else{set(applyG(v0,g));draw();done()}
+  })(t0);
+}
+function animateCollapse(get,set,target,draw,done){
+  const v0=get().slice(),t0=performance.now(),D=600;
+  (function step(t){
+    const u=Math.min(1,(t-t0)/D),e=u*u;
+    let w=v0.map((x,i)=>(1-e)*x+e*target[i]);const n=Math.hypot(...w)||1;
+    set(w.map(x=>x/n));draw();
+    if(u<1)requestAnimationFrame(step);else{set(target.slice());draw();done()}
+  })(t0);
+}
+const gbox=(g,cls)=>`<span class="gbox ${cls||''}" style="background:${GATES[g].color}">${GATES[g].lab}</span>`;
+
+/* ---------- CHAPTER 1 ---------- */
+const LEVELS = [
+  {t:'Capovolgi il qubit',s:'0',g:V['1'],gates:['X'],hint:'Una sola porta basta.',
+   fact:'La porta <b>X</b> scambia |0⟩ e |1⟩: è la versione quantistica del NOT dei computer classici.'},
+  {t:'Sovrapposizione',s:'0',g:V['+'],gates:['H'],hint:'Prova la porta H.',
+   fact:'Dopo H il qubit è in <b>|+⟩ = (|0⟩+|1⟩)/√2</b>. Non è "un po\' 0 e un po\' 1" in senso classico: è uno stato preciso, che misurato dà 0 oppure 1 con il 50% di probabilità ciascuno.'},
+  {t:'La fase',s:'+',g:V['-'],gates:['Z'],hint:'Guarda le barre delle probabilità: Z non le cambia!',
+   fact:'<b>Z</b> trasforma |+⟩ in |−⟩ = (|0⟩−|1⟩)/√2. Sia |+⟩ sia |−⟩ possono essere misurati in 0 o 1 con la stessa probabilità, ma la differenza di <b>fase</b> conta eccome quando gli stati interferiscono.'},
+  {t:'Due strade',s:'0',g:V['-'],gates:['X','H','Z'],hint:'Ti servono due porte. Esistono due soluzioni diverse!',
+   fact:'Sia <b>X poi H</b> sia <b>H poi Z</b> portano |0⟩ in |−⟩. Circuiti diversi possono produrre lo stesso stato: trovare il circuito più corto è un problema vero e proprio, chiamato compilazione.'},
+  {t:'Z è guasta!',s:'+',g:V['-'],gates:['H','X'],hint:'Usa H per "girare" il problema, poi X, poi di nuovo H.',
+   fact:'<b>H·X·H = Z</b>. La porta H scambia i ruoli di X e Z: è come un cambio di punto di vista. Così si costruisce una porta mancante con quelle disponibili.'},
+  {t:'X è guasta!',s:'1',g:V['0'],gates:['H','Z'],hint:'Stesso trucco del livello precedente, a ruoli invertiti.',
+   fact:'<b>H·Z·H = X</b>. Con H e Z si ottiene la X: insiemi diversi di porte possono essere ugualmente potenti.'},
+  {t:'Una nuova direzione',s:'+',g:V['+i'],gates:['S','Z'],hint:'S fa un quarto di giro attorno all\'asse verticale.',
+   fact:'<b>|+i⟩ = (|0⟩ + i|1⟩)/√2</b>. Per descrivere un qubit servono i numeri complessi: la freccia può puntare in tutte le direzioni dello spazio, non solo nel piano.'},
+  {t:'La porta Y',s:'0',g:V['-i'],gates:['H','S','Y'],hint:'Ti servono tre porte. Ricorda che Y non sposta |+i⟩ e |−i⟩: sono sul suo asse.',
+   fact:'<b>Y</b> è un mezzo giro attorno all\'asse y: lascia fermi |+i⟩ e |−i⟩ e capovolge tutto il resto. A meno di una fase, Y fa lo stesso effetto di X e Z insieme.'},
+  {t:'Torna a casa',s:'-i',g:V['0'],gates:['S','Sd','H','X'],hint:'Prima torna sull\'asse x, poi usa H.',
+   fact:'<b>S†</b> annulla S: S·S† = identità. Ogni porta quantistica si può annullare, perché le rotazioni si possono sempre invertire. Si dice che il calcolo quantistico è <b>reversibile</b>.'},
+  {t:'Rotazioni fini',s:'0',g:polar(45),gates:['R','Rd'],hint:'R inclina di 45°.',
+   fact:'Tra |0⟩ e |1⟩ non ci sono solo gli stati "famosi": ce ne sono <b>infiniti</b>. Questo è a 45° e, misurato, dà 0 con probabilità di circa 85%.'},
+  {t:'Scorciatoia',s:'0',g:polar(135),gates:['R','Rd','H','X'],hint:'Con sole R ci vorrebbero tre mosse. Si può fare con due.',
+   fact:'Lo stato a 135° dà 0 solo con probabilità di circa il 15%. Combinare porte "grandi" (H, X) e "piccole" (R) accorcia i circuiti.'},
+  {t:'Sfida finale',s:'1',g:polar(45,90),gates:['H','S','Sd','R','Z','Y'],hint:'Prima torna in |0⟩, poi inclina la freccia, poi falla girare attorno all\'asse verticale.',
+   fact:'Complimenti! Hai raggiunto uno stato che non sta su nessun asse. Combinando poche porte si arriva ovunque sulla sfera (con approssimazioni sempre migliori): è l\'idea di un <b>insieme universale di porte</b>, la base dei computer quantistici veri.'}
+];
+const vkey=v=>v.map(x=>(Math.abs(x)<1e-7?0:x).toFixed(6)).join(',');
+LEVELS.forEach(L=>{ // breadth-first search for the optimal number of moves
+  const start=V[L.s],dist={[vkey(start)]:0},q=[start];
+  while(q.length){const v=q.shift(),d=dist[vkey(v)];if(close(v,L.g)){L.opt=d;break}if(d>=10)continue;
+    for(const g of L.gates){const w=applyG(v,g),k=vkey(w);if(!(k in dist)){dist[k]=d+1;q.push(w)}}}
+});
+const MAXG=10;
+let curLevel=0,seq=[],curV=[0,0,1],animating=false;
+let stars1=store.get('stars1v2',{});
+
+function renderChips(){
+  $('chips').innerHTML=LEVELS.map((L,i)=>{const st=stars1[i]||0;
+    return `<button class="chip ${i===curLevel?'cur':''}" onclick="loadLevel(${i})">${i+1}<span class="st">${'★'.repeat(st)||'&nbsp;'}</span></button>`}).join('');
+}
+function loadLevel(i){
+  curLevel=i;const L=LEVELS[i];seq=[];curV=V[L.s].slice();animating=false;
+  $('lvlNum').textContent=`Livello ${i+1} di ${LEVELS.length}`;
+  $('lvlTitle').textContent=L.t;
+  $('lvlGoal').innerHTML=`Porta il qubit da <b>${vname(V[L.s])}</b> a <b style="color:var(--yellow)">${vname(L.g)}</b>. Mosse minime: <b>${L.opt}</b>.`;
+  $('gates').innerHTML=L.gates.map(g=>`<button class="gate-btn" onclick="applyGate('${g}')">${gbox(g)}<span><b>Porta ${GATES[g].lab}</b><small>${GATES[g].desc}</small></span></button>`).join('');
+  $('msg1').textContent='';$('hint1').textContent='';
+  renderChips();draw1();
+}
+function draw1(){
+  const L=LEVELS[curLevel];
+  $('bloch1').innerHTML=sphereSVG(curV,L.g);
+  const p=p0of(curV);
+  $('p0bar').style.width=(p*100)+'%';$('p1bar').style.width=((1-p)*100)+'%';
+  $('p0txt').textContent=Math.round(p*100)+'%';$('p1txt').textContent=Math.round((1-p)*100)+'%';
+  $('circ').innerHTML='<div class="wire"></div><span class="ket">'+vname(V[L.s])+'</span>'+seq.map(g=>gbox(g)).join('')+(seq.length&&!animating?'<span class="ket">'+vname(curV)+'</span>':'');
+  $('undoBtn').disabled=!seq.length||animating;
+  document.querySelectorAll('.gate-btn').forEach(b=>b.disabled=animating);
+}
+function applyGate(g){
+  if(animating)return;
+  if(seq.length>=MAXG){$('msg1').textContent=`Massimo ${MAXG} porte: premi "Ricomincia" e prova una strada più corta.`;return}
+  const L=LEVELS[curLevel];animating=true;seq.push(g);
+  animateRot(()=>curV,v=>curV=v,g,draw1,()=>{
+    animating=false;draw1();
+    if(close(curV,L.g))setTimeout(win1,250);
+    else $('msg1').textContent=`Ora il qubit è in ${vname(curV)}.`;
+  });
+}
+function undo(){
+  if(animating||!seq.length)return;
+  seq.pop();const L=LEVELS[curLevel];curV=V[L.s].slice();seq.forEach(g=>curV=applyG(curV,g));
+  $('msg1').textContent='';draw1();
+}
+function resetLevel(){loadLevel(curLevel)}
+function showHint(){$('hint1').textContent='💡 '+LEVELS[curLevel].hint}
+function win1(){
+  const L=LEVELS[curLevel],n=seq.length,st=n<=L.opt?3:n<=L.opt+2?2:1;
+  if(st>(stars1[curLevel]||0)){stars1[curLevel]=st;store.set('stars1v2',stars1)}
+  updateTotal();renderChips();meteors(st===3?9:5);
+  const last=curLevel===LEVELS.length-1;
+  openModal(`<h2>Bersaglio raggiunto!</h2>
+    <div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
+    <p>${n} ${n===1?'mossa':'mosse'} (il minimo è ${L.opt}).${st<3?' Riesci a farlo con meno mosse?':''}</p>
+    <div class="fact"><b>Lo sapevi?</b> ${L.fact}</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn ghost" onclick="closeModal();resetLevel()">Riprova</button>
+      ${last?`<button class="btn" onclick="closeModal();go('c2')">Vai al capitolo 2 →</button>`:`<button class="btn" onclick="closeModal();loadLevel(${curLevel+1})">Livello successivo →</button>`}
+    </div>`);
+}
+function openModal(h){const c=$('modalCard');c.classList.remove('theory');c.innerHTML=h;c.scrollTop=0;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+
+/* ---------- CHAPTER 2 ---------- */
+const ROUNDS=[
+  {c:[],ex:'Nessuna porta: il qubit resta in |0⟩ e la misura dà <b>sempre 0</b>.'},
+  {c:['H'],ex:'H crea |+⟩, che può essere misurato in 0 o 1 con la stessa probabilità. Nota che su 100 misure raramente escono esattamente 50 zeri e 50 uni: il caso fluttua, come lanciando una moneta.'},
+  {c:['H','Z'],ex:'Il qubit è in |−⟩. La fase (il segno meno) <b>non cambia</b> le probabilità: il qubit può essere misurato in 0 o 1 con la stessa probabilità. La fase si vede solo facendo interferire gli stati, come nel prossimo round.'},
+  {c:['H','H'],ex:'Sorpresa: due H di fila si annullano e si torna a |0⟩, quindi esce <b>sempre 0</b>. I due "percorsi" che porterebbero a 1 si cancellano a vicenda: è l\'<b>interferenza</b>, il cuore degli algoritmi quantistici.'},
+  {c:['H','S'],ex:'S fa girare la freccia lungo l\'equatore fino a |+i⟩. Un qubit sull\'equatore <b>può essere misurato in 0 o 1 con la stessa probabilità</b>, in qualunque direzione punti la freccia.'},
+  {c:['H','S','S','H'],ex:'Due S fanno una Z, quindi il circuito equivale a H·Z·H = X: esce <b>sempre 1</b>. Due "quarti di giro" di fase, invisibili alla misura, cambiano completamente il risultato dopo la seconda H.'},
+  {c:['R'],ex:'La freccia è inclinata di 45° rispetto a |0⟩. La probabilità di 0 è cos²(22,5°) ≈ <b>85%</b>: in generale P(0) = cos²(θ/2), dove θ è l\'angolo dal polo |0⟩.'},
+  {c:['R','R','R'],ex:'Tre rotazioni da 45° fanno 135°: P(0) = cos²(67,5°) ≈ <b>15%</b>. Le probabilità quantistiche non sono solo 0, 50 o 100%.'}
+];
+let mIdx=0,mPts=[],mStarted=false,mBusy=false;
+function startMeasure(){mStarted=true;mIdx=0;mPts=[];showRound()}
+function showRound(){
+  const r=ROUNDS[mIdx];
+  $('mRound').textContent=`Round ${mIdx+1} di ${ROUNDS.length}`;
+  $('mScore').textContent='Punti capitolo: '+mPts.reduce((a,b)=>a+b,0);
+  $('mCirc').innerHTML='<div class="wire"></div><span class="ket">|0⟩</span>'+r.c.map(g=>gbox(g)).join('')+'<span class="ket">📏</span>';
+  $('guess').value=50;$('guess').disabled=false;$('guessVal').textContent='50%';
+  $('shots').innerHTML='<div class="shot"></div>'.repeat(100);
+  ['h0','h1'].forEach(i=>$(i).style.width='0%');$('h0t').textContent='0';$('h1t').textContent='0';
+  $('measureBtn').style.display='';$('measureBtn').disabled=false;$('nextM').style.display='none';
+  $('mReveal').innerHTML='<p class="legend" style="margin-top:0">Ricorda: X e Y capovolgono, H scambia |0⟩↔|+⟩, Z e S cambiano la fase (girano attorno all\'asse verticale), R inclina di 45°. Qui comparirà la spiegazione dopo la misura.</p>';
+}
+function measure(){
+  if(mBusy)return;mBusy=true;
+  const r=ROUNDS[mIdx];let v=V['0'];r.c.forEach(g=>v=applyG(v,g));
+  const p=p0of(v);const guess=+$('guess').value;
+  $('guess').disabled=true;$('measureBtn').disabled=true;
+  const cells=$('shots').children;let n0=0,n1=0,i=0;
+  const tick=setInterval(()=>{
+    for(let j=0;j<4&&i<100;j++,i++){const z=Math.random()<p;if(z)n0++;else n1++;cells[i].className='shot '+(z?'z':'o')}
+    $('h0').style.width=n0+'%';$('h1').style.width=n1+'%';$('h0t').textContent=n0;$('h1t').textContent=n1;
+    if(i>=100){clearInterval(tick);mBusy=false;reveal(v,p,guess,n0)}
+  },60);
+}
+function reveal(v,p,guess,n0){
+  const truth=Math.round(p*1000)/10;const diff=Math.abs(guess-p*100);
+  const pts=Math.max(0,Math.round(100-2*diff));mPts.push(pts);
+  const tot=mPts.reduce((a,b)=>a+b,0);
+  $('mScore').textContent='Punti capitolo: '+tot;
+  store.set('best2v2',Math.max(store.get('best2v2',0),tot));updateTotal();
+  $('mReveal').innerHTML=`<div class="mini"><svg viewBox="-160 -160 320 320">${sphereSVG(v,null)}</svg></div>
+    <p class="result-line">Stato finale: <b class="mono">${vname(v)}</b></p>
+    <p class="result-line">Probabilità vera di 0: <b class="mono">${String(truth).replace('.',',')}%</b> · la tua stima: <b class="mono">${guess}%</b> · osservato: <b class="mono">${n0}/100</b></p>
+    <div class="big-pts">+${pts} punti</div>
+    <div class="fact"><b>Perché?</b> ${ROUNDS[mIdx].ex}</div>`;
+  $('measureBtn').style.display='none';$('nextM').style.display='';
+  $('nextM').textContent=mIdx<ROUNDS.length-1?'Avanti →':'Risultato finale →';
+}
+function nextRound(){
+  if(mIdx<ROUNDS.length-1){mIdx++;showRound();return}
+  const tot=mPts.reduce((a,b)=>a+b,0);
+  openModal(`<h2>Capitolo 2 completato</h2><div class="big-pts">${tot} / ${ROUNDS.length*100}</div>
+    <div class="fact"><b>Il succo:</b> un qubit misurato dà sempre 0 oppure 1. Lo stato quantistico non si "vede" direttamente: decide solo le <b>probabilità</b>. Per stimarle bisogna preparare e misurare il qubit molte volte.</div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" onclick="closeModal();startMeasure()">Rigioca</button><button class="btn" onclick="closeModal();go('c3')">Vai al capitolo 3 →</button></div>`);
+}
+
+/* ---------- CHAPTER 3: BB84 ---------- */
+const NPH=16,NROUNDS=4,NOISE=0.06;
+let bR=0,bPts=[],bStarted=false,B=null;
+const rb=()=>Math.random()<.5?1:0, rbase=()=>Math.random()<.5?'+':'×';
+function startBB(){bStarted=true;bR=0;bPts=[];newBB()}
+function newBB(){
+  const noisy=bR>=2;
+  B={step:0,noisy,eve:Math.random()<.5,aBit:[],aBase:[],eBase:[],bBase:Array(NPH).fill(null),bBit:[]};
+  for(let i=0;i<NPH;i++){B.aBit.push(rb());B.aBase.push(rbase());B.eBase.push(rbase())}
+  $('noiseTag').style.display=noisy?'':'none';
+  $('bVerdict').style.display='none';
+  renderBB();
+}
+function transmit(){
+  for(let i=0;i<NPH;i++){
+    let base=B.aBase[i],bit=B.aBit[i];
+    if(B.eve){const eb=B.eBase[i];bit=(eb===base)?bit:rb();base=eb} // intercept-resend
+    if(B.noisy&&Math.random()<NOISE)bit^=1; // channel noise (simplified)
+    B.bBit[i]=(B.bBase[i]===base)?bit:rb();
+  }
+}
+function toggleBase(i){if(B.step!==0)return;B.bBase[i]=B.bBase[i]==='+'?'×':'+';renderBB()}
+function randomBases(){B.bBase=B.bBase.map(rbase);renderBB()}
+function bbNext(){if(B.step===0)transmit();B.step++;renderBB()}
+function stats(){let m=0,e=0;for(let i=0;i<NPH;i++)if(B.aBase[i]===B.bBase[i]){m++;if(B.aBit[i]!==B.bBit[i])e++}return {m,e}}
+function decide(spy){
+  const correct=spy===B.eve;const pts=correct?100:0;bPts.push(pts);
+  store.set('best3',Math.max(store.get('best3',0),bPts.reduce((a,b)=>a+b,0)));updateTotal();
+  B.step=4;renderBB();
+  const {m,e}=stats();let why;
+  if(B.eve){
+    why=`Eva intercettava ogni fotone e lo misurava in una base scelta a caso (riga "Base di Eva"). Quando sbagliava base, rimandava a Bob un fotone alterato: in quei casi, anche se Bob usa la stessa base di Alice, il risultato è casuale. In media Eva introduce errori in circa <b>1 bit su 4</b> tra quelli confrontati.`;
+    if(e===0)why+=` Questa volta è stata fortunata e non ha causato errori: con soli ${m} bit di controllo capita. Per questo nella realtà si confrontano migliaia di bit.`;
+    if(B.noisy)why+=` Con il rumore, il confine tra "solo rumore" e "spia" diventa statistico: si decide con una soglia sulla percentuale di errori.`;
+  }else{
+    why='Nessuna spia sulla linea.'+(B.noisy?` Gli eventuali errori (${e}) vengono dal rumore del canale: in questa simulazione circa il ${Math.round(NOISE*100)}% dei fotoni viene disturbato. Una spia, invece, porterebbe gli errori intorno al 25%.`:' Senza rumore e senza spia, i bit con la stessa base coincidono sempre.');
+  }
+  const v=$('bVerdict');v.style.display='';
+  v.innerHTML=`<div class="verdict" style="color:${correct?'var(--green)':'var(--red)'}">${correct?'✔ Giusto!':'✘ Sbagliato!'} ${B.eve?'Eva stava ascoltando.':'La linea era sicura.'} <span style="color:var(--yellow)">+${pts}</span></div><div class="fact"><b>Spiegazione:</b> ${why}</div>`;
+}
+function renderBB(){
+  $('bRound').textContent=`Round ${bR+1} di ${NROUNDS}`;
+  $('bScore').textContent='Punti capitolo: '+bPts.reduce((a,b)=>a+b,0);
+  const s=B.step,idx=[...Array(NPH).keys()];
+  const match=i=>B.aBase[i]===B.bBase[i];
+  const cls=i=>s>=2?(match(i)?' match':' drop'):'';
+  let rows='<tr class="idx"><th></th>'+idx.map(i=>`<td>${i+1}</td>`).join('')+'</tr>';
+  rows+='<tr><th>Bit di Alice</th>'+idx.map(i=>{
+    if(s<3)return '<td class="hidden">?</td>';
+    let c=cls(i);if(match(i))c+=B.aBit[i]===B.bBit[i]?' ok':' err';
+    return `<td class="${c}">${B.aBit[i]}</td>`}).join('')+'</tr>';
+  rows+='<tr><th>Base di Alice</th>'+idx.map(i=>s<2?'<td class="hidden">?</td>':`<td class="${cls(i)}">${B.aBase[i]}</td>`).join('')+'</tr>';
+  if(s===4)rows+='<tr class="eve"><th>Base di Eva</th>'+idx.map(i=>`<td>${B.eve?B.eBase[i]:'—'}</td>`).join('')+'</tr>';
+  rows+='<tr><th>Tua base (Bob)</th>'+idx.map(i=>`<td class="${s===0?'click':cls(i)}" onclick="toggleBase(${i})">${B.bBase[i]||'·'}</td>`).join('')+'</tr>';
+  rows+='<tr><th>Tuo risultato</th>'+idx.map(i=>{
+    if(s<1)return '<td class="hidden">?</td>';
+    let c=cls(i);if(s>=3&&match(i))c+=B.aBit[i]===B.bBit[i]?' ok':' err';
+    return `<td class="${c}">${B.bBit[i]}</td>`}).join('')+'</tr>';
+  $('bbTable').innerHTML=rows;
+  const A=$('bActions');let story='';
+  if(s===0){
+    const ready=B.bBase.every(b=>b);
+    story=`Alice ti manda ${NPH} fotoni. Per ognuno ha scelto a caso un bit (0 o 1) e una base (+ o ×), e tu non sai quale. Sei <b>Bob</b>: tocca le caselle per scegliere la base con cui misurare ogni fotone, oppure premi "A caso".`+(B.noisy?' <b>Attenzione:</b> da questo round il canale è rumoroso e qualche errore può capitare anche senza spie.':'');
+    A.innerHTML=`<button class="btn ghost" onclick="randomBases()">🎲 A caso</button><button class="btn" ${ready?'':'disabled'} onclick="bbNext()">📡 Misura i fotoni</button>`;
+  }else if(s===1){
+    story='Ecco i tuoi risultati. Se hai scelto la stessa base di Alice dovresti aver ottenuto il suo bit; se hai scelto la base sbagliata il risultato è un lancio di moneta. Ma non sai ancora quali sono quali…';
+    A.innerHTML=`<button class="btn" onclick="bbNext()">📢 Confrontate le basi</button>`;
+  }else if(s===2){
+    const {m}=stats();
+    story=`Alice e Bob dichiarano in pubblico le <b>basi</b> usate, ma non i bit. Tengono solo i ${m} fotoni con base uguale (in verde): sono la chiave grezza. Chiunque ascolti conosce le basi, ma non i bit.`;
+    A.innerHTML=`<button class="btn" onclick="bbNext()">🔍 Controlla i bit</button>`;
+  }else if(s===3){
+    const {m,e}=stats();const pc=m?Math.round(100*e/m):0;
+    story=`Per verificare la linea confrontano i bit tenuti: <b>${e} errori su ${m}</b> (${pc}%). Se nessuno disturba i fotoni, i bit dovrebbero coincidere${B.noisy?', a parte qualche errore dovuto al rumore':''}. Che cosa decidi?`;
+    A.innerHTML=`<button class="btn green" onclick="decide(false)">🔒 Linea sicura</button><button class="btn pink" onclick="decide(true)">🕵️ C'è una spia!</button>`;
+  }else{
+    story='Ecco la verità: la riga "Base di Eva" mostra le basi che ha scelto (se c\'era).';
+    A.innerHTML=bR<NROUNDS-1?`<button class="btn" onclick="bR++;newBB()">Round successivo →</button>`:`<button class="btn" onclick="endBB()">Risultato finale →</button>`;
+  }
+  $('bStory').innerHTML=story;
+}
+function endBB(){
+  const tot=bPts.reduce((a,b)=>a+b,0);
+  openModal(`<h2>Capitolo 3 completato</h2><div class="big-pts">${tot} / ${NROUNDS*100}</div>
+    <div class="fact"><b>Il succo:</b> in fisica quantistica non si può misurare uno stato sconosciuto senza rischiare di disturbarlo, e non lo si può copiare perfettamente (<b>teorema di no-cloning</b>). Per questo una spia lascia tracce: gli errori. È l'idea alla base della distribuzione quantistica di chiavi, già sperimentata su reti in fibra ottica e via satellite.</div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" onclick="closeModal();startBB()">Rigioca</button><button class="btn" onclick="closeModal();go('home')">Menu</button></div>`);
+}
+
+/* ---------- DUEL ---------- */
+const DECK={X:3,Y:2,Z:3,H:4,S:3,Sd:3,R:3,Rd:3,M:1};
+const DECK_LIST=Object.entries(DECK).flatMap(([g,n])=>Array(n).fill(g));
+const draw=()=>DECK_LIST[Math.floor(Math.random()*DECK_LIST.length)];
+const STARTS=['+','-','+i','-i'];
+const cfg=Object.assign({rounds:5,moves:3,mode:'shot',preview:true,n0:'Squadra Zero',n1:'Squadra Uno'},store.get('duelcfg',{}));
+let D=null;
+function seg(id,opts,key){
+  $(id).innerHTML=opts.map(([val,lab])=>`<button class="${cfg[key]===val?'on':''}" onclick="setCfg('${key}',${JSON.stringify(val).replace(/"/g,"'")})">${lab}</button>`).join('');
+}
+function setCfg(k,v){cfg[k]=v;renderSetup()}
+function renderSetup(){
+  seg('segRounds',[[3,'3'],[5,'5'],[7,'7']],'rounds');
+  seg('segMoves',[[2,'2'],[3,'3'],[4,'4']],'moves');
+  seg('segMode',[['shot','🎲 Una misura'],['prob','📊 Probabilità']],'mode');
+  seg('segPrev',[[true,'Attiva'],[false,'Spenta']],'preview');
+  $('modeHelp').textContent=cfg.mode==='shot'
+    ?'Alla fine del round si misura una volta sola: vince chi ottiene il suo risultato (1 punto). Anche con il 90% si può perdere, come in un vero esperimento.'
+    :'Niente fortuna: ogni squadra guadagna punti pari alla propria probabilità di vittoria (es. 73 e 27).';
+}
+function showSetup(){
+  $('duelSetup').style.display='';$('duelGame').style.display='none';
+  $('nm0').value=cfg.n0;$('nm1').value=cfg.n1;renderSetup();
+}
+function startDuel(){
+  cfg.n0=$('nm0').value.trim()||'Squadra Zero';cfg.n1=$('nm1').value.trim()||'Squadra Uno';
+  store.set('duelcfg',cfg);
+  D={score:[0,0],round:0,names:[cfg.n0,cfg.n1]};
+  $('duelSetup').style.display='none';$('duelGame').style.display='';
+  newDuelRound();
+}
+function newDuelRound(){
+  const st=STARTS[Math.floor(Math.random()*STARTS.length)];
+  Object.assign(D,{start:st,v:V[st].slice(),turn:D.round%2,played:0,hands:[[draw(),draw(),draw()],[draw(),draw(),draw()]],
+    sel:null,hist:[],phase:'play',busy:false,result:null});
+  $('dMsg').innerHTML=`Si parte da <b class="mono">${vname(D.v)}</b>: un punto dell'equatore, quindi può essere misurato in 0 o 1 con la stessa probabilità. Comincia <b>${esc(D.names[D.turn])}</b>.`;
+  renderDuel();
+}
+function totalMoves(){return cfg.moves*2}
+function selCard(p,i){
+  if(D.phase!=='play'||D.busy||p!==D.turn)return;
+  D.sel=D.sel===i?null:i;
+  if(D.sel!==null){
+    const g=D.hands[p][i];
+    if(g==='M'){const p0=p0of(D.v);$('dMsg').innerHTML=`📏 Misura: uscirà 0 con probabilità <b>${Math.round(p0*100)}%</b> e 1 con probabilità <b>${Math.round((1-p0)*100)}%</b>.`}
+    else if(cfg.preview){const w=applyG(D.v,g);$('dMsg').innerHTML=`Anteprima: dopo <b>${GATES[g].lab}</b> il qubit andrebbe in <b class="mono">${vname(w)}</b>, con P(0) = <b>${Math.round(p0of(w)*100)}%</b>.`}
+    else $('dMsg').textContent='';
+  }else $('dMsg').textContent='';
+  renderDuel();
+}
+function playSel(){
+  if(D.sel===null||D.busy)return;
+  const p=D.turn,g=D.hands[p][D.sel];
+  D.hands[p][D.sel]=draw();D.sel=null;D.busy=true;D.hist.push({g,p});
+  const after=(extra)=>{
+    D.busy=false;D.played++;
+    if(D.played>=totalMoves()){D.phase='final';$('dMsg').innerHTML=(extra||'')+' Tutte le carte sono state giocate: è il momento della misura!'}
+    else{D.turn=1-D.turn;$('dMsg').innerHTML=(extra||'')+` Tocca a <b>${esc(D.names[D.turn])}</b>.`}
+    renderDuel();
+  };
+  if(g==='M'){
+    const out=Math.random()<p0of(D.v)?0:1;
+    renderDuel();
+    animateCollapse(()=>D.v,v=>D.v=v,out?V['1']:V['0'],drawDuelSphere,()=>after(`📏 Misura a metà partita: è uscito <b>${out}</b>! Il qubit è collassato in <b class="mono">|${out}⟩</b>.`));
+  }else{
+    renderDuel();
+    animateRot(()=>D.v,v=>D.v=v,g,drawDuelSphere,()=>after(`${esc(D.names[p])} ha giocato <b>${GATES[g].lab}</b>: ora il qubit è in <b class="mono">${vname(D.v)}</b>.`));
+  }
+}
+function finalMeasure(){
+  if(D.phase!=='final'||D.busy)return;
+  const p0=p0of(D.v);D.busy=true;
+  if(cfg.mode==='prob'){
+    const a=Math.round(p0*100),b=100-a;D.score[0]+=a;D.score[1]+=b;
+    D.result=`${esc(D.names[0])} +${a} · ${esc(D.names[1])} +${b}`;
+    D.phase='done';D.busy=false;
+    $('dMsg').innerHTML=`In modalità Probabilità niente fortuna: ognuno prende punti pari alla sua probabilità di vittoria.`;
+    renderDuel();return;
+  }
+  const out=Math.random()<p0?0:1;renderDuel();
+  animateCollapse(()=>D.v,v=>D.v=v,out?V['1']:V['0'],drawDuelSphere,()=>{
+    D.score[out]++;D.phase='done';D.busy=false;
+    const pw=out===0?p0:1-p0;
+    D.result=`È uscito ${out}! Punto a ${esc(D.names[out])}`;
+    $('dMsg').innerHTML=pw<0.5?`Che fortuna! ${esc(D.names[out])} aveva solo il ${Math.round(pw*100)}% di probabilità.`:`${esc(D.names[out])} aveva il ${Math.round(pw*100)}% di probabilità di vincere.`;
+    renderDuel();
+  });
+}
+function nextDuelRound(){
+  D.round++;
+  if(D.round<cfg.rounds){newDuelRound();return}
+  const [a,b]=D.score;
+  const win=a===b?'Pareggio!':`Vince ${esc(D.names[a>b?0:1])}!`;meteors(10);
+  openModal(`<h2>${win}</h2><div class="big-pts">${a} – ${b}</div>
+    <div class="fact"><b>Che cosa avete usato:</b> ogni carta era una rotazione della sfera di Bloch. Le carte di fase (Z, S, S†) non cambiano subito le probabilità, ma decidono che cosa farà la H successiva: è l'<b>interferenza</b>. La carta 📏 mostra invece che misurare distrugge la sovrapposizione.</div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" onclick="closeModal();showSetup()">Cambia impostazioni</button><button class="btn" onclick="closeModal();startDuel()">Rivincita</button></div>`);
+}
+function drawDuelSphere(){
+  let ghost=null;
+  if(cfg.preview&&D.sel!==null&&!D.busy){const g=D.hands[D.turn][D.sel];if(g!=='M')ghost=applyG(D.v,g)}
+  $('blochD').innerHTML=sphereSVG(D.v,ghost);
+  const p=p0of(D.v),a=Math.round(p*100);
+  $('tz').style.width=(p*100)+'%';$('tu').style.width=((1-p)*100)+'%';
+  $('tz').textContent=a>=12?a+'%':'';$('tu').textContent=100-a>=12?(100-a)+'%':'';
+}
+function renderDuel(){
+  $('dRound').textContent=`Round ${D.round+1} di ${cfg.rounds}`;
+  $('dMoves').textContent=D.phase==='play'?`Mossa ${Math.min(D.played+1,totalMoves())} di ${totalMoves()}`:'Misura';
+  $('tzl').innerHTML=`← ${esc(D.names[0])} vuole <b>0</b>`;$('tul').innerHTML=`${esc(D.names[1])} vuole <b>1</b> →`;
+  for(const p of [0,1]){
+    const act=D.phase==='play'&&D.turn===p;
+    const el=$('pl'+p);el.classList.toggle('active',act);
+    el.innerHTML=`<div class="pl-name">${esc(D.names[p])}${act?'<span class="turn-flag">tocca a te</span>':''}</div>
+      <div class="pl-goal">vuole ottenere <b>${p}</b></div>
+      <div class="pl-score">${D.score[p]}</div>
+      <div class="hand">${D.hands[p].map((g,i)=>`<button class="card-btn ${act&&D.sel===i?'sel':''}" ${act&&!D.busy?'':'disabled'} onclick="selCard(${p},${i})">${gbox(g)}<span><b>${g==='M'?'Misura!':'Porta '+GATES[g].lab}</b><small>${GATES[g].desc}</small></span></button>`).join('')}</div>`;
+  }
+  $('dCirc').innerHTML='<div class="wire"></div><span class="ket">'+vname(V[D.start])+'</span>'+D.hist.map(h=>gbox(h.g,'p'+h.p)).join('')+(D.phase!=='play'?'<span class="ket">📏</span>':'');
+  const A=$('dAction');
+  $('dBanner').textContent=D.phase==='done'?D.result:'';
+  if(D.phase==='play'){
+    A.innerHTML=D.sel!==null?`<button class="btn big ${D.turn?'pink':''}" ${D.busy?'disabled':''} onclick="playSel()">▶ Gioca ${GATES[D.hands[D.turn][D.sel]].lab}</button>`:`<span class="legend">Seleziona una carta di ${esc(D.names[D.turn])}</span>`;
+  }else if(D.phase==='final'){
+    A.innerHTML=`<button class="btn big green" ${D.busy?'disabled':''} onclick="finalMeasure()">📏 Misura finale</button>`;
+  }else{
+    A.innerHTML=`<button class="btn big" onclick="nextDuelRound()">${D.round<cfg.rounds-1?'Round successivo →':'Classifica finale →'}</button>`;
+  }
+  drawDuelSphere();
+}
+
+/* ---------- small state-vector simulator (complex amplitudes) ---------- */
+const Cx={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],mul:(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],conj:a=>[a[0],-a[1]],abs2:a=>a[0]*a[0]+a[1]*a[1]};
+const MAT={
+  I:[[[1,0],[0,0]],[[0,0],[1,0]]],
+  H:[[[S2,0],[S2,0]],[[S2,0],[-S2,0]]],
+  X:[[[0,0],[1,0]],[[1,0],[0,0]]],
+  Y:[[[0,0],[0,-1]],[[0,1],[0,0]]],
+  Z:[[[1,0],[0,0]],[[0,0],[-1,0]]]
+};
+function sv(n){const s=Array.from({length:1<<n},()=>[0,0]);s[0]=[1,0];return s}
+const qmask=(n,q)=>1<<(n-1-q); // qubit 0 is the leftmost in the ket
+function ap1(s,n,q,U){const m=qmask(n,q),r=s.map(a=>a.slice());
+  for(let i=0;i<s.length;i++)if(!(i&m)){const a=s[i],b=s[i|m];
+    r[i]=Cx.add(Cx.mul(U[0][0],a),Cx.mul(U[0][1],b));r[i|m]=Cx.add(Cx.mul(U[1][0],a),Cx.mul(U[1][1],b))}
+  return r}
+function cx(s,n,c,t){const mc=qmask(n,c),mt=qmask(n,t),r=s.map(a=>a.slice());
+  for(let i=0;i<s.length;i++)if((i&mc)&&!(i&mt)){r[i]=s[i|mt].slice();r[i|mt]=s[i].slice()}
+  return r}
+function meas(s,n,q){const m=qmask(n,q);let p1=0;s.forEach((a,i)=>{if(i&m)p1+=Cx.abs2(a)});
+  const o=Math.random()<p1?1:0,nr=Math.sqrt(o?p1:1-p1);
+  return [o,s.map((a,i)=>(((i&m)?1:0)===o)?[a[0]/nr,a[1]/nr]:[0,0])]}
+function blochQ(s,n,q){const m=qmask(n,q);let r00=0,r11=0,re=0,im=0;
+  for(let i=0;i<s.length;i++)if(!(i&m)){const a=s[i],b=s[i|m];r00+=Cx.abs2(a);r11+=Cx.abs2(b);const p=Cx.mul(a,Cx.conj(b));re+=p[0];im+=p[1]}
+  return clean([2*re,-2*im,r00-r11])}
+function fmtState(s,n){ // pretty print, up to a global phase, when all nonzero amplitudes have equal size
+  const nz=[];s.forEach((a,i)=>{if(Cx.abs2(a)>1e-9)nz.push(i)});
+  const k=nz.length,mag=1/Math.sqrt(k);
+  if(!nz.every(i=>Math.abs(Math.sqrt(Cx.abs2(s[i]))-mag)<1e-6))return null;
+  const r=s[nz[0]],rm=Math.sqrt(Cx.abs2(r)),g=[r[0]/rm,-r[1]/rm];
+  const str=nz.map((i,j)=>{const a=Cx.mul(s[i],g),ket='|'+i.toString(2).padStart(n,'0')+'⟩';
+    if(j===0)return ket;
+    if(a[0]>mag/2)return ' + '+ket;if(a[0]<-mag/2)return ' − '+ket;if(a[1]>0)return ' + i'+ket;return ' − i'+ket}).join('');
+  return k===1?str:k===2?`(${str})/√2`:k===4?`(${str})/2`:`(${str})/√${k}`;
+}
+const BELL=[['Φ⁺',[1,0,0,1]],['Φ⁻',[1,0,0,-1]],['Ψ⁺',[0,1,1,0]],['Ψ⁻',[0,1,-1,0]]];
+function bellName(s){for(const [nm,b] of BELL){let re=0,im=0;b.forEach((c,i)=>{re+=c*S2*s[i][0];im+=c*S2*s[i][1]});if(re*re+im*im>0.999)return nm}return null}
+const vlen=v=>Math.hypot(v[0],v[1],v[2]);
+function lerpVecs(o,target,draw,done,D,alive){
+  D=D||650;const from=o.disp.map(v=>v.slice()),t0=performance.now();
+  (function st(t){if(alive&&!alive())return;const u=Math.min(1,(t-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    o.disp=from.map((v,i)=>v.map((x,j)=>x+(target[i][j]-x)*e));draw();
+    if(u<1)requestAnimationFrame(st);else{o.disp=target.map(v=>v.slice());draw();done&&done()}})(t0);
+}
+const lenTxt=v=>{const L=vlen(v);return L>0.99?'Il qubit ha uno stato tutto suo':L<0.05?'Il qubit non ha uno stato tutto suo, perché è <b>entangled</b>. Da solo può essere misurato in 0 o 1 con la stessa probabilità, qualunque base si usi.':'Il qubit è in parte <b>entangled</b> con gli altri'};
+
+/* ---------- CHAPTER 4: teleportation ---------- */
+const TELE_STATES=[[60,45],[120,200],[35,270],[145,110],[100,315],[70,160]];
+const NTR=5;
+let T=null;
+function startTele(){T={round:0,pts:[],order:[...TELE_STATES].sort(()=>Math.random()-.5)};newTele()}
+function newTele(){
+  const [th,ph]=T.order[T.round],t=th*PI/180,p=ph*PI/180;
+  const s=sv(3);s[0]=[Math.cos(t/2),0];s[4]=[Math.sin(t/2)*Math.cos(p),Math.sin(t/2)*Math.sin(p)];
+  Object.assign(T,{s,step:0,psi:polar(th,ph),bits:null,corr:[],tries:0,busy:false,ghost:false,done:false,auto:false});
+  T.disp=teleTarget();$('tMsg').textContent='';renderTele();
+}
+function teleTarget(){return [0,1,2].map(q=>(q===2&&T.step===5)?[0,0,0]:blochQ(T.s,3,q))}
+function sphereGeom(id){ // centre and radius (px) of a sphere svg, relative to the stage
+  const st=$('tStage').getBoundingClientRect(),r=$(id).getBoundingClientRect(),k=Math.min(r.width,r.height)/320;
+  return {x:r.left-st.left+r.width/2,y:r.top-st.top+r.height/2,r:RAD*k};
+}
+function wavy(a,b,amp,waves){ // sinusoidal path between two points
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,N=60;let d='';
+  for(let i=0;i<=N;i++){const t=i/N,w=Math.sin(t*PI*2*waves)*amp*Math.sin(t*PI);d+=(i?'L':'M')+(a.x+dx*t+nx*w).toFixed(1)+' '+(a.y+dy*t+ny*w).toFixed(1)}
+  return d;
+}
+function edgePts(A,B,pad){const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  return [{x:A.x+ux*(A.r+pad),y:A.y+uy*(A.r+pad)},{x:B.x-ux*(B.r+pad),y:B.y-uy*(B.r+pad)}]}
+function drawTeleLinks(){
+  const svg=$('tLinks');if(!svg||!$('v-c4').classList.contains('active')||!T)return;
+  const g=[sphereGeom('tq0'),sphereGeom('tq1'),sphereGeom('tq2')],st=T.step;let s='';
+  const lbl=(a,b,txt,cls,off)=>{const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;return `<text class="tl-lbl ${cls}" x="${mx}" y="${my-(off||22)}">${txt}</text>`};
+  if(st>=2&&st<5){
+    const [a,b]=edgePts(g[1],g[2],30);const d=wavy(a,b,7,Math.max(3,Math.round(Math.hypot(b.x-a.x,b.y-a.y)/45)));
+    s+=`<path class="tl-glow" d="${d}"/><path class="tl-wave" d="${d}"/>`;
+    s+=lbl(a,b,'🔗 coppia entangled','ent',30)+lbl(a,b,st===2?'(|00⟩+|11⟩)/√2':'','ent mono',12);
+  }
+  if(st>=3&&st<5){
+    const [a,b]=edgePts(g[0],g[1],30);const d=wavy(a,b,5,Math.max(2,Math.round(Math.hypot(b.x-a.x,b.y-a.y)/45)));
+    s+=`<path class="tl-glow" d="${d}" style="stroke-width:8"/><path class="tl-wave thin" d="${d}"/>`;
+    s+=lbl(a,b,'ora anche q0','ent',18);
+  }
+  if(st>=5){
+    const [a,b]=edgePts(g[1],g[2],30),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ux=(b.x-a.x),uy=(b.y-a.y),L=Math.hypot(ux,uy)||1;
+    const gap=Math.min(26,L*.15),p1={x:mx-ux/L*gap,y:my-uy/L*gap},p2={x:mx+ux/L*gap,y:my+uy/L*gap};
+    s+=`<path class="tl-broken" d="M${a.x} ${a.y}L${p1.x} ${p1.y}M${p2.x} ${p2.y}L${b.x} ${b.y}"/>`;
+    s+=`<text class="tl-lbl gone" x="${mx}" y="${my+6}">✂</text>`+lbl(a,b,'entanglement consumato','gone',22);
+  }
+  if(st>=6){
+    const off=Math.max(g[1].r,g[2].r)+38,dx=g[2].x-g[1].x,dy=g[2].y-g[1].y,L=Math.hypot(dx,dy)||1;
+    let nx=-dy/L,ny=dx/L;if(ny<-.1||(Math.abs(ny)<=.1&&nx<0)){nx=-nx;ny=-ny}
+    const a={x:g[1].x+nx*off,y:g[1].y+ny*off},b={x:g[2].x+nx*off,y:g[2].y+ny*off};
+    s+=`<path class="tl-classic" d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`+lbl(a,b,`📞 canale classico: m0=${T.bits[0]}, m1=${T.bits[1]}`,'cl',10);
+  }
+  svg.innerHTML=s;
+  const paired=st>=2&&st<5;
+  for(const q of [1,2]){$('tc'+q).classList.toggle('paired',paired);
+    $('pt'+q).textContent=paired?(q===1?'🔗 metà A della coppia entangled':'🔗 metà B della coppia entangled'):(st>=5?'coppia usata':'');}
+  $('tc0').classList.toggle('paired',st>=3&&st<5);
+}
+addEventListener('resize',()=>{try{drawTeleLinks()}catch(e){}});
+function drawTele(){
+  for(const q of [0,1,2]){
+    const ghost=(q===2&&T.ghost)?T.psi:null;
+    $('tq'+q).innerHTML=sphereSVG(T.disp[q],ghost);
+    $('tl'+q).innerHTML=(q===2&&T.step===5)?'Bob non conosce ancora i bit: per lui, finché non li riceve, il suo qubit <b>può essere misurato in 0 o 1 con la stessa probabilità</b>, qualunque base usi':lenTxt(T.disp[q]);
+  }
+}
+function teleStep(cb){
+  if(T.busy)return;const st=T.step;
+  if(st===0)T.s=ap1(T.s,3,1,MAT.H);
+  else if(st===1)T.s=cx(T.s,3,1,2);
+  else if(st===2)T.s=cx(T.s,3,0,1);
+  else if(st===3)T.s=ap1(T.s,3,0,MAT.H);
+  else if(st===4){let a,b;[a,T.s]=meas(T.s,3,0);[b,T.s]=meas(T.s,3,1);T.bits=[a,b]}
+  T.step++;T.busy=true;renderTele();
+  lerpVecs(T,teleTarget(),drawTele,()=>{T.busy=false;renderTele();cb&&cb()});
+}
+function teleAuto(){if(T.busy)return;T.auto=true;(function nxt(){if(T.step<5)teleStep(nxt);else{T.auto=false;renderTele()}})()}
+function teleCorr(g){
+  if(T.busy||T.done||T.step!==6)return;
+  if(T.corr.length>=6){$('tMsg').textContent='Troppe correzioni: premi "Ricomincia le correzioni".';return}
+  T.corr.push(g);T.s=ap1(T.s,3,2,MAT[g]);T.busy=true;T.ghost=T.ghost&&T.tries>0;renderTele();
+  animateRot(()=>T.disp[2],v=>T.disp[2]=v,g,drawTele,()=>{T.busy=false;T.disp[2]=blochQ(T.s,3,2);renderTele()});
+}
+function teleUndoAll(){
+  if(T.busy||T.done)return;
+  for(const g of T.corr.slice().reverse())T.s=ap1(T.s,3,2,MAT[g]);
+  T.corr=[];T.busy=true;lerpVecs(T,teleTarget(),drawTele,()=>{T.busy=false;renderTele()},400);
+}
+function teleCheck(){
+  if(T.busy||T.done)return;
+  const v=blochQ(T.s,3,2),fid=(1+v[0]*T.psi[0]+v[1]*T.psi[1]+v[2]*T.psi[2])/2;
+  T.ghost=true;
+  if(fid>0.999){
+    const pts=T.tries===0?100:40;T.pts.push(pts);T.done=true;meteors(7);
+    const tot=T.pts.reduce((a,b)=>a+b,0);store.set('best4',Math.max(store.get('best4',0),tot));updateTotal();
+    $('tMsg').innerHTML=`<span style="color:var(--green);font-weight:700">✔ Teletrasporto riuscito! +${pts}</span> La freccia di Bob coincide con lo stato originale (la freccia tratteggiata). Nota che Alice non ce l'ha più: il suo q0 ora è |${T.bits[0]}⟩.`;
+  }else{
+    T.tries++;
+    $('tMsg').innerHTML=`<span style="color:var(--red);font-weight:700">✘ Non coincide.</span> La freccia tratteggiata è lo stato che Alice voleva inviare. Rileggi i bit ricevuti e prova di nuovo (o chiedi un aiutino).`;
+  }
+  renderTele();drawTele();
+}
+function teleHint(){$('tMsg').innerHTML='💡 <b>Regola di Bob:</b> se il bit m1 (da q1) è 1 applica <b>X</b>; se il bit m0 (da q0) è 1 applica <b>Z</b>. Se sono entrambi 1, applica tutte e due le porte (sulla sfera l\'ordine non conta).'}
+function teleNext(){
+  if(T.round<NTR-1){T.round++;newTele();return}
+  const tot=T.pts.reduce((a,b)=>a+b,0);
+  openModal(`<h2>Capitolo 4 completato</h2><div class="big-pts">${tot} / ${NTR*100}</div>
+    <div class="fact"><b>Il succo:</b> il teletrasporto quantistico non sposta materia, ma uno <b>stato</b>. Servono una coppia entangled condivisa e 2 bit classici, che viaggiano al massimo alla velocità della luce: per questo non si comunica più veloce della luce. L'originale di Alice viene distrutto dalla misura, coerentemente con il teorema di no-cloning. Il protocollo è stato proposto nel 1993 da Bennett e colleghi ed è stato realizzato in laboratorio per la prima volta alla fine degli anni '90.</div>
+    <div class="row" style="justify-content:center"><button class="btn ghost" onclick="closeModal();startTele()">Rigioca</button><button class="btn" onclick="closeModal();go('c5')">Vai al capitolo 5 →</button></div>`);
+}
+function teleCircuitSVG(){
+  const Y=[38,98,178],x0=118,dx=64,ncol=5+T.corr.length,W=Math.max(x0+dx*ncol+60,x0+dx*8);
+  const box=(x,y,lab,col)=>`<rect class="c-box" x="${x-18}" y="${y-18}" width="36" height="36" rx="6" fill="${col}"/><text class="c-glab" x="${x}" y="${y}">${lab}</text>`;
+  const cnot=(x,yc,yt)=>`<line class="c-vline" x1="${x}" y1="${yc}" x2="${x}" y2="${yt+(yt>yc?13:-13)}"/><circle class="c-ctl" cx="${x}" cy="${yc}" r="7"/><circle class="c-tgt" cx="${x}" cy="${yt}" r="13"/><line class="c-vline" x1="${x-13}" y1="${yt}" x2="${x+13}" y2="${yt}"/>`;
+  const meter=(x,y)=>`<rect class="c-meter" x="${x-18}" y="${y-18}" width="36" height="36" rx="6"/><path d="M${x-11} ${y+7} A13 13 0 0 1 ${x+11} ${y+7}" fill="none" stroke="var(--text)" stroke-width="2"/><line x1="${x}" y1="${y+7}" x2="${x+9}" y2="${y-9}" stroke="var(--text)" stroke-width="2"/>`;
+  const X=c=>x0+dx*c+dx/2;
+  let s=`<line class="c-sep" x1="0" y1="138" x2="${W}" y2="138"/><text class="c-sub" x="8" y="130">Alice</text><text class="c-sub" x="8" y="156" style="fill:var(--pink)">Bob</text>`;
+  const lbl=['q0 |ψ⟩','q1 |0⟩','q2 |0⟩'];
+  Y.forEach((y,q)=>{const end=(q<2&&T.step>=5)?X(4):W-10;s+=`<line class="c-wire" x1="${x0-14}" y1="${y}" x2="${end}" y2="${y}"/><text class="c-lbl" x="8" y="${y+5}">${lbl[q]}</text>`});
+  if(T.step>=1)s+=box(X(0),Y[1],'H',GATES.H.color);
+  if(T.step>=2)s+=cnot(X(1),Y[1],Y[2]);
+  if(T.step>=3)s+=cnot(X(2),Y[0],Y[1]);
+  if(T.step>=4)s+=box(X(3),Y[0],'H',GATES.H.color);
+  if(T.step>=5){s+=meter(X(4),Y[0])+meter(X(4),Y[1]);
+    s+=`<text class="c-bit" x="${X(4)+34}" y="${Y[0]-20}">m0=${T.bits[0]}</text><text class="c-bit" x="${X(4)+34}" y="${Y[1]-20}">m1=${T.bits[1]}</text>`}
+  if(T.step>=6)s+=`<line class="c-cl" x1="${X(4)+22}" y1="${Y[1]}" x2="${X(4)+40}" y2="${Y[2]-24}"/><text class="c-bit" x="${X(4)+40}" y="${Y[2]-30}">📞</text>`;
+  T.corr.forEach((g,i)=>s+=box(X(5+i),Y[2],g,GATES[g].color));
+  return `<svg viewBox="0 0 ${W} 210">${s}</svg>`;
+}
+function renderTele(){
+  $('tRound').textContent=`Round ${T.round+1} di ${NTR}`;
+  $('tScore').textContent='Punti capitolo: '+T.pts.reduce((a,b)=>a+b,0);
+  const b=T.bits,dis=T.busy||T.auto?'disabled':'';
+  const fast=`<button class="btn ghost" ${dis} onclick="teleAuto()">⚡ Esegui tutto il protocollo di Alice</button>`;
+  const S=[
+    [`Alice ha un qubit in uno <b>stato misterioso |ψ⟩</b> (la freccia di q0) e vuole trasferirlo a Bob, che è lontano. Non può misurarlo: otterrebbe solo 0 o 1 e lo distruggerebbe. Non può nemmeno copiarlo (<b>teorema di no-cloning</b>). Serve l'entanglement! Prima di tutto si prepara una coppia di qubit, q1 e q2.`,`<button class="btn" ${dis} onclick="teleStep()">1 · H su q1</button>`+fast],
+    [`q1 ora è in |+⟩. Un CNOT da q1 a q2 li <b>lega</b> tra loro: nasce la coppia entangled che Alice e Bob si divideranno.`,`<button class="btn" ${dis} onclick="teleStep()">2 · CNOT q1 → q2</button>`+fast],
+    [`q1 e q2 ora formano una <b>coppia entangled</b>: (|00⟩+|11⟩)/√2, il filo che li collega. <b>Guarda le loro frecce: sono sparite!</b> Nessuno dei due ha più uno stato tutto suo: preso da solo, può essere misurato in 0 o 1 con la stessa probabilità, qualunque base si usi. Però, misurati insieme, danno sempre lo stesso risultato: l'informazione sta tutta nella correlazione. Bob porta q2 nel suo laboratorio, lontano: il legame resta, anche a distanza. Ora Alice fa interagire |ψ⟩ con la sua metà della coppia.`,`<button class="btn" ${dis} onclick="teleStep()">3 · CNOT q0 → q1</button>`+fast],
+    [`Ancora un passo, per "mescolare" il qubit misterioso.`,`<button class="btn" ${dis} onclick="teleStep()">4 · H su q0</button>`+fast],
+    [`Ora Alice misura i suoi due qubit.`,`<button class="btn" ${dis} onclick="teleStep()">5 · 📏 Misura q0 e q1</button>`],
+    b?[`Alice ha ottenuto <b>m0 = ${b[0]}</b> e <b>m1 = ${b[1]}</b>. Ognuna delle quattro coppie di bit esce con probabilità 1/4, qualunque sia |ψ⟩: i bit da soli non dicono nulla dello stato. Lo stato originale non c'è più da Alice. E Bob? Finché non riceve i bit, per lui il suo qubit è completamente casuale: per questo il teletrasporto non permette di comunicare più veloce della luce.`,`<button class="btn" ${dis} onclick="T.step=6;T.busy=true;renderTele();lerpVecs(T,teleTarget(),drawTele,()=>{T.busy=false;renderTele()})">📞 Telefona a Bob i 2 bit</button>`]:['',''],
+    b?[`Bob ha ricevuto <b>m0 = ${b[0]}</b>, <b>m1 = ${b[1]}</b>. Ora il suo qubit è una versione "scombinata" di |ψ⟩. Sei Bob: applica le correzioni giuste (X e/o Z, oppure nessuna) e poi premi <b>Confronta</b>.`,
+      T.done?`<button class="btn" onclick="teleNext()">${T.round<NTR-1?'Round successivo →':'Risultato finale →'}</button>`
+      :`<button class="gate-btn" ${dis} onclick="teleCorr('X')">${gbox('X')}<span><b>X</b><small>capovolge</small></span></button><button class="gate-btn" ${dis} onclick="teleCorr('Z')">${gbox('Z')}<span><b>Z</b><small>cambia la fase</small></span></button><button class="btn ghost" ${dis} onclick="teleUndoAll()">⟲ Ricomincia le correzioni</button><button class="btn ghost" onclick="teleHint()">💡 Aiutino</button><button class="btn green" ${dis} onclick="teleCheck()">✔ Confronta</button>`]:['','']
+  ];
+  const [story,act]=S[Math.min(T.step,6)];
+  $('tStory').innerHTML=story;$('tActions').innerHTML=act;
+  $('tCirc').innerHTML=teleCircuitSVG();
+  drawTele();
+  requestAnimationFrame(drawTeleLinks);
+}
+
+/* ---------- CHAPTER 5: superdense coding ---------- */
+const EMO=['🍕','⚽','🎮','🎵']; // index = 2*a + b, bits "ab"
+const SD_CARDS={I:'Non fare niente',X:'Capovolge (bit flip)',Z:'Cambia la fase',Y:'Capovolge e cambia la fase'};
+const SD_LEN=5;
+let SD=null;
+function phiPlus(){return cx(ap1(sv(2),2,0,MAT.H),2,0,1)}
+function sdInit(){SD={mode:'lab',disc:store.get('sddisc',{}),best:store.get('best5',0)};sdResetMsg();sdRender()}
+function sdResetMsg(){SD.gen=(SD.gen||0)+1;Object.assign(SD,{s:phiPlus(),gate:null,phase:'choose',disp:[[0,0,0],[0,0,0]],bits:null,stepIdx:-1,running:false});
+  $('sdBits').textContent='';$('sdEmo').textContent='';$('sdMsg').textContent='';const tk=$('sdToken');tk.classList.remove('fly');tk.style.opacity=0}
+function sdMode(m){
+  clearInterval(SD.timerId);
+  SD.mode=m;
+  if(m!=='lab'){SD.teams=m==='duo'?2:1;SD.team=0;SD.results=[];SD.phaseT='ready'}
+  sdResetMsg();sdRender();
+}
+function sdDraw(){
+  for(const q of [0,1]){$('sq'+q).innerHTML=sphereSVG(SD.disp[q],null);$('sl'+q).innerHTML=lenTxt(SD.disp[q])}
+  $('sdFormula').textContent=fmtState(SD.s,2)||'';
+  const bn=bellName(SD.s);$('sdBell').textContent=bn?`Stato di Bell ${bn} (entangled)`:'';
+}
+const SD_STEPS=['Alice sceglie una porta e la applica al suo qubit','Il qubit di Alice viaggia fino a Bob sul canale quantistico','Bob applica CNOT (dal qubit di Alice a quello di Bob)','Bob applica H al qubit di Alice','Bob misura entrambi i qubit e legge 2 bit'];
+function sdRender(){
+  const m=SD.mode;
+  $('sdTabs').innerHTML=[['lab','🔬 Laboratorio'],['solo','⏱ Sfida (1 giocatore)'],['duo','⚔️ Sfida a 2 squadre']].map(([k,l])=>`<button class="btn ${SD.mode===k?'':'ghost'}" onclick="sdMode('${k}')">${l}</button>`).join('');
+  const canPick=SD.phase==='choose'&&!SD.running&&(m==='lab'||SD.phaseT==='play');
+  $('sdCards').innerHTML=Object.keys(SD_CARDS).map(g=>`<button class="card-btn ${SD.gate===g?'sel':''}" ${canPick?'':'disabled'} onclick="sdPick('${g}')">${gbox(g)}<span><b>${g==='I'?'Niente (I)':'Porta '+g}</b><small>${SD_CARDS[g]}</small></span></button>`).join('');
+  $('sdSend').disabled=!(canPick&&SD.gate);
+  $('sdSteps').innerHTML=SD_STEPS.map((t,i)=>`<li class="${i===SD.stepIdx?'now':i<SD.stepIdx?'done':''}">${i+1}. ${t}</li>`).join('');
+  const legend=`<div class="legend-emo">${EMO.map((e,i)=>`<div>${e} = <span>${(i>>1)}${i&1}</span></div>`).join('')}</div>`;
+  if(m==='lab'){
+    $('sdTop').innerHTML=`<p class="story">Alice e Bob condividono una coppia entangled <b class="mono">(|00⟩+|11⟩)/√2</b>, preparata prima che Bob partisse. Alice applica una sola porta al <b>suo</b> qubit e lo spedisce a Bob attraverso un <b>canale quantistico</b>, cioè un canale che trasporta qubit (per esempio fotoni in una fibra ottica). Prova le quattro carte e scopri quali due bit legge Bob in ciascun caso!</p>`;
+    const found=Object.keys(SD.disc).length;
+    $('sdBottom').innerHTML=`<h3 style="margin-top:0">Tabella del codice (${found}/4 scoperte)</h3>
+      <table class="disc"><tr><th>Porta di Alice</th>${Object.keys(SD_CARDS).map(g=>`<td>${gbox(g)}</td>`).join('')}</tr>
+      <tr><th>Bit letti da Bob</th>${Object.keys(SD_CARDS).map(g=>`<td class="bits" style="font-size:1.3em">${SD.disc[g]||'?'}</td>`).join('')}</tr></table>
+      ${found===4?`<div class="fact"><b>Scoperta!</b> Quattro porte diverse producono quattro stati entangled diversi (gli <b>stati di Bell</b>), che Bob sa distinguere perfettamente. Così <b>un solo qubit inviato trasporta 2 bit</b>. Senza la coppia condivisa sarebbe impossibile: un qubit da solo porta al massimo 1 bit (limite di Holevo). Ora prova la sfida!</div>`:''}`;
+  }else{
+    const turnName=SD.teams===2?(SD.team===0?'Squadra Zero':'Squadra Uno'):'';
+    let top=`<div class="card" style="margin-bottom:1rem;text-align:center">`;
+    if(SD.phaseT==='ready'){
+      top+=`<p class="story" style="margin:0 auto .6rem">${SD.teams===2?`Turno di <b>${turnName}</b>. `:''}Alice deve inviare a Bob un messaggio di ${SD_LEN} emoji. Ogni emoji corrisponde a 2 bit e viaggia con <b>un solo qubit</b>. Più sei veloce e preciso, meglio è!</p>${legend}<div style="margin-top:.8rem"><button class="btn big" onclick="sdStartTurn()">▶ Via!</button></div>`;
+    }else if(SD.phaseT==='play'){
+      top+=`<div class="row" style="justify-content:space-between"><b>${turnName||'Messaggio da inviare'}</b><span class="timer" id="sdTimer">0,0 s</span></div>
+        <div class="msgbar">${SD.seq.map((e,i)=>`<div class="emo ${i===SD.pos?'cur':''} ${SD.res[i]===true?'ok':SD.res[i]===false?'bad':''}">${EMO[e]}</div>`).join('')}</div>
+        <div class="legend">Ricevuto da Bob:</div><div class="msgbar">${SD.seq.map((e,i)=>`<div class="emo">${SD.got[i]!=null?EMO[SD.got[i]]:''}</div>`).join('')}</div>${legend}`;
+    }
+    top+='</div>';$('sdTop').innerHTML=top;
+    const known=Object.keys(SD.disc).length;
+    $('sdBottom').innerHTML=`<h3 style="margin-top:0">Il tuo codice</h3><table class="disc"><tr><th>Porta di Alice</th>${Object.keys(SD_CARDS).map(g=>`<td>${gbox(g)}</td>`).join('')}</tr><tr><th>Bit letti da Bob</th>${Object.keys(SD_CARDS).map(g=>`<td class="bits" style="font-size:1.3em">${SD.disc[g]||'?'}</td>`).join('')}</tr></table>${known<4?'<p class="legend">Le caselle con "?" si scoprono nel Laboratorio, oppure giocando.</p>':''}`;
+    if(SD.phaseT==='play')sdTick();
+  }
+  sdDraw();
+}
+function sdPick(g){
+  if(SD.running||SD.phase!=='choose')return;
+  SD.gate=g;SD.s=g==='I'?phiPlus():ap1(phiPlus(),2,0,MAT[g]);SD.stepIdx=0;
+  $('sdMsg').innerHTML=`Alice ha applicato <b>${g}</b>. Lo stato a due qubit è cambiato, ma guarda le sfere: le frecce restano nulle! Chi intercettasse solo il qubit di Alice non scoprirebbe <b>niente</b>.`;
+  sdRender();
+}
+function sdSend(){
+  if(SD.running||!SD.gate)return;SD.running=true;SD.phase='decode';
+  const fast=SD.mode!=='lab',W=fast?450:900,gen=SD.gen,live=()=>gen===SD.gen;
+  const go=(i,f)=>{SD.stepIdx=i;sdRender();setTimeout(()=>{if(live())f()},W)};
+  const tk=$('sdToken');tk.classList.remove('fly');void tk.offsetWidth;tk.classList.add('fly');
+  go(1,()=>{
+    SD.s=cx(SD.s,2,0,1);
+    go(2,()=>{
+      SD.s=ap1(SD.s,2,0,MAT.H);SD.stepIdx=3;sdRender();
+      lerpVecs(SD,[blochQ(SD.s,2,0),blochQ(SD.s,2,1)],sdDraw,()=>{
+        if(!live())return;
+        setTimeout(()=>{
+          if(!live())return;
+          let a,b;[a,SD.s]=meas(SD.s,2,0);[b,SD.s]=meas(SD.s,2,1);
+          SD.bits=[a,b];SD.stepIdx=4;
+          const code=''+a+b;$('sdBits').textContent=code;$('sdEmo').textContent=EMO[2*a+b];
+          SD.disc[SD.gate]=code;store.set('sddisc',SD.disc);
+          sdRender();sdAfter(2*a+b);
+        },fast?250:500);
+      },fast?400:650,live);
+    });
+  });
+}
+function sdAfter(idx){
+  const gen=SD.gen;
+  if(SD.mode==='lab'){
+    $('sdMsg').innerHTML=`Con la porta <b>${SD.gate}</b> Bob ha letto <b>${idx>>1}${idx&1}</b> (${EMO[idx]}). Il risultato è certo, non casuale: riprova la stessa carta e vedrai sempre lo stesso esito.`;
+    setTimeout(()=>{if(gen!==SD.gen)return;SD.running=false;SD.phase='choose';SD.s=phiPlus();SD.disp=[[0,0,0],[0,0,0]];SD.gate=null;SD.stepIdx=-1;sdRender()},1600);
+    return;
+  }
+  const ok=idx===SD.seq[SD.pos];SD.res[SD.pos]=ok;SD.got[SD.pos]=idx;
+  $('sdMsg').innerHTML=ok?'<span style="color:var(--green);font-weight:700">✔ Ricevuto correttamente!</span>':`<span style="color:var(--red);font-weight:700">✘ Bob ha letto ${EMO[idx]} invece di ${EMO[SD.seq[SD.pos]]}.</span>`;
+  setTimeout(()=>{
+    if(gen!==SD.gen)return;
+    SD.pos++;SD.running=false;
+    if(SD.pos>=SD_LEN){sdEndTurn();return}
+    SD.phase='choose';SD.s=phiPlus();SD.disp=[[0,0,0],[0,0,0]];SD.gate=null;SD.stepIdx=-1;
+    $('sdBits').textContent='';$('sdEmo').textContent='';sdRender();
+  },900);
+}
+function sdStartTurn(){
+  SD.seq=Array.from({length:SD_LEN},()=>Math.floor(Math.random()*4));SD.pos=0;SD.res=[];SD.got=[];
+  SD.phaseT='play';SD.t0=performance.now();sdResetMsg();sdRender();
+  clearInterval(SD.timerId);SD.timerId=setInterval(sdTick,100);
+}
+function sdTick(){const el=$('sdTimer');if(el&&SD.phaseT==='play')el.textContent=((performance.now()-SD.t0)/1000).toFixed(1).replace('.',',')+' s'}
+function sdEndTurn(){
+  clearInterval(SD.timerId);
+  const time=(performance.now()-SD.t0)/1000,ok=SD.res.filter(x=>x).length;
+  SD.results.push({ok,time});
+  if(SD.teams===1){
+    const pts=ok*100+(ok===SD_LEN?Math.max(0,Math.round(60-time))*5:0);
+    SD.best=Math.max(SD.best,pts);store.set('best5',SD.best);updateTotal();
+    SD.phaseT='ready';sdRender();
+    openModal(`<h2>Messaggio inviato!</h2><div class="big-pts">${ok}/${SD_LEN} corretti · ${time.toFixed(1).replace('.',',')} s</div><p>Punti: <b>${pts}</b>${ok===SD_LEN?' (bonus velocità incluso)':''}</p>
+      <div class="fact"><b>Conto dei bit:</b> hai inviato ${2*SD_LEN} bit classici spedendo solo ${SD_LEN} qubit su un canale quantistico. Il "trucco" è che Alice e Bob avevano già condiviso ${SD_LEN} coppie entangled: la codifica superdensa è la "sorella" del teletrasporto, ma a ruoli invertiti.</div>
+      <div class="row" style="justify-content:center"><button class="btn" onclick="closeModal()">OK</button></div>`);
+    return;
+  }
+  if(SD.team===0){SD.team=1;SD.phaseT='ready';sdRender();
+    openModal(`<h2>Fine del turno di Squadra Zero</h2><div class="big-pts">${ok}/${SD_LEN} · ${time.toFixed(1).replace('.',',')} s</div><div class="row" style="justify-content:center"><button class="btn pink" onclick="closeModal()">Tocca a Squadra Uno →</button></div>`);return}
+  const [a,b]=SD.results;
+  const w=a.ok!==b.ok?(a.ok>b.ok?0:1):(a.time<=b.time?0:1);
+  SD.phaseT='ready';SD.team=0;SD.results=[];sdRender();
+  openModal(`<h2>Vince ${w?'Squadra Uno':'Squadra Zero'}!</h2>
+    <p class="result-line">Squadra Zero: <b>${a.ok}/${SD_LEN}</b> in ${a.time.toFixed(1).replace('.',',')} s · Squadra Uno: <b>${b.ok}/${SD_LEN}</b> in ${b.time.toFixed(1).replace('.',',')} s</p>
+    <p class="legend">Vince chi invia più emoji corrette; a parità, la squadra più veloce.</p>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="closeModal()">Nuova sfida</button></div>`);
+}
+
+
+/* ---------- sky, hero globe, meteors ---------- */
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function sky(){
+  const c=$('sky'),x=c.getContext('2d');let W,H,dpr,stars=[];
+  function init(){dpr=Math.min(2,devicePixelRatio||1);W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';
+    const n=Math.round(innerWidth*innerHeight/4200);
+    stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.pow(Math.random(),4)*1.8+.35)*dpr,p:Math.random()*6.283,s:.4+Math.random()*1.4,k:Math.random()}))}
+  function draw(t){
+    x.clearRect(0,0,W,H);
+    if(document.body.classList.contains('theme-lab')){drawLab(t);if(!REDUCED)requestAnimationFrame(draw);return}
+    const light=document.body.classList.contains('light');
+    for(const st of stars){
+      const tw=REDUCED?0:Math.sin(st.p+t*.0012*st.s);
+      x.globalAlpha=light?Math.max(.06,.22+.12*tw):Math.max(.12,.6+.38*tw);
+      x.fillStyle=light?'#2A3270':(st.k<.12?'#FFD9A0':st.k<.28?'#BFE4FF':'#FFFFFF');
+      x.beginPath();x.arc(st.x,st.y,st.r,0,6.283);x.fill();
+    }
+    if(!REDUCED)requestAnimationFrame(draw);
+  }
+  const PAST=['#C9B8F2','#A8E6CF','#FFCBA4','#F7B2CF','#A9D6F5','#F8E59A'];
+  let items=[];
+  function genLab(){ // scatter illustrations on a jittered grid
+    items=[];const cell=330*dpr,cols=Math.max(2,Math.round(W/cell)),rows=Math.max(2,Math.round(H/cell));
+    const cw=W/cols,ch=H/rows,kinds=['circuit','chip','atom','circuit','fridge','atom','chip','circuit'];let k=Math.floor(Math.random()*kinds.length);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      if(Math.random()<.38)continue;
+      const kind=kinds[(k++)%kinds.length];
+      items.push({kind,x:c*cw+cw*(.18+Math.random()*.64),y:r*ch+ch*(.2+Math.random()*.6),s:(.75+Math.random()*.4)*dpr,
+        col:PAST[Math.floor(Math.random()*PAST.length)],col2:PAST[Math.floor(Math.random()*PAST.length)],rot:(Math.random()-.5)*.35,ph:Math.random()*6.28,
+        seed:Math.floor(Math.random()*1e6)});
+    }
+  }
+  function rnd(seed){let a=seed;return()=>{a=(a*1664525+1013904223)%4294967296;return a/4294967296}}
+  const INK='rgba(70,60,120,.55)';
+  function rr(x0,y0,w,h,r){x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+w,y0,x0+w,y0+h,r);x.arcTo(x0+w,y0+h,x0,y0+h,r);x.arcTo(x0,y0+h,x0,y0,r);x.arcTo(x0,y0,x0+w,y0,r);x.closePath()}
+  function drawCircuitIt(it,t){
+    const R=rnd(it.seed),nq=3+Math.floor(R()*2),gap=24,w=230,x0=-w/2,y0=-(nq-1)*gap/2;
+    x.strokeStyle=INK;x.lineWidth=1.6;
+    for(let q=0;q<nq;q++){x.beginPath();x.moveTo(x0,y0+q*gap);x.lineTo(x0+w,y0+q*gap);x.stroke()}
+    x.font='700 13px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';
+    const cols=5;for(let c=0;c<cols;c++){
+      const cx=x0+28+c*((w-56)/(cols-1));
+      if(c===cols-1){for(let q=0;q<nq;q++){x.fillStyle='#fff';rr(cx-10,y0+q*gap-9,20,18,4);x.fill();x.stroke();x.beginPath();x.arc(cx,y0+q*gap+5,7,PI,2*PI);x.stroke();x.beginPath();x.moveTo(cx,y0+q*gap+5);x.lineTo(cx+5,y0+q*gap-5);x.stroke()}continue}
+      if(R()<.4&&nq>1){const a=Math.floor(R()*nq);let b=Math.floor(R()*nq);if(b===a)b=(a+1)%nq;
+        x.beginPath();x.moveTo(cx,y0+a*gap);x.lineTo(cx,y0+b*gap);x.stroke();
+        x.fillStyle=INK;x.beginPath();x.arc(cx,y0+a*gap,4,0,6.283);x.fill();
+        x.fillStyle='#fff';x.beginPath();x.arc(cx,y0+b*gap,8,0,6.283);x.fill();x.stroke();
+        x.beginPath();x.moveTo(cx-8,y0+b*gap);x.lineTo(cx+8,y0+b*gap);x.moveTo(cx,y0+b*gap-8);x.lineTo(cx,y0+b*gap+8);x.stroke();
+      }else{for(let q=0;q<nq;q++){if(R()<.55){const g=['H','X','Z','S','Y'][Math.floor(R()*5)];
+        x.fillStyle=[it.col,it.col2][q%2];rr(cx-10,y0+q*gap-10,20,20,5);x.fill();x.stroke();x.fillStyle='#3B2F6E';x.fillText(g,cx,y0+q*gap+.5)}}}
+    }
+    if(!REDUCED){const q=Math.floor((it.ph*10)%nq),u=((t*.00012+it.ph)%1);x.fillStyle=it.col;x.shadowColor=it.col;x.shadowBlur=10;
+      x.beginPath();x.arc(x0+u*w,y0+q*gap,4,0,6.283);x.fill();x.shadowBlur=0}
+  }
+  function drawChip(it,t){
+    const S=150,h=S/2;x.strokeStyle=INK;x.lineWidth=1.6;
+    x.fillStyle=INK;for(let i=0;i<7;i++){const o=-h+14+i*((S-28)/6);for(const [a,b,w2,h2] of [[o-3,-h-10,6,10],[o-3,h,6,10],[-h-10,o-3,10,6],[h,o-3,10,6]]){x.fillRect(a,b,w2,h2)}}
+    x.fillStyle='rgba(255,255,255,.85)';rr(-h,-h,S,S,14);x.fill();x.stroke();
+    x.fillStyle=it.col;rr(-h+10,-h+10,S-20,S-20,10);x.globalAlpha*=.45;x.fill();x.globalAlpha/=.45;
+    const n=3,sp=(S-50)/(n-1),pts=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)pts.push([-h+25+i*sp,-h+25+j*sp]);
+    x.lineWidth=3;x.strokeStyle='rgba(70,60,120,.35)';
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=pts[i*n+j];if(i<n-1){const b=pts[(i+1)*n+j];x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}if(j<n-1){const b=pts[i*n+j+1];x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}}
+    x.lineWidth=1.6;x.strokeStyle=INK;
+    pts.forEach((p,k)=>{const glow=REDUCED?.5:.5+.5*Math.sin(t*.002+k+it.ph);x.fillStyle=it.col2;x.shadowColor=it.col2;x.shadowBlur=8*glow;
+      x.beginPath();x.arc(p[0],p[1],9,0,6.283);x.fill();x.stroke();x.shadowBlur=0});
+  }
+  function drawAtom(it,t){
+    x.lineWidth=1.6;x.strokeStyle=INK;
+    for(let k=0;k<3;k++){x.save();x.rotate(k*PI/3);x.beginPath();x.ellipse(0,0,80,28,0,0,6.283);x.stroke();
+      const a=(REDUCED?k*2:t*.0011*(1+k*.25))+it.ph+k*2;x.fillStyle=[it.col,it.col2,'#A9D6F5'][k];
+      x.beginPath();x.arc(80*Math.cos(a),28*Math.sin(a),6,0,6.283);x.fill();x.stroke();x.restore()}
+    const nuc=[[0,0,'#F7B2CF'],[7,4,'#A9D6F5'],[-6,5,'#F7B2CF'],[2,-7,'#A9D6F5'],[-5,-4,'#F7B2CF'],[6,-3,'#A9D6F5']];
+    for(const [a,b,c] of nuc){x.fillStyle=c;x.beginPath();x.arc(a,b,6.5,0,6.283);x.fill();x.stroke()}
+  }
+  function drawFridge(it,t){
+    x.lineWidth=1.6;x.strokeStyle=INK;const ws=[130,110,90,72,56],ys=[-95,-50,-10,28,62];
+    x.strokeStyle='rgba(70,60,120,.4)';
+    for(const dx of [-30,-12,12,30]){x.beginPath();x.moveTo(dx*1.2,ys[0]);x.lineTo(dx*.6,ys[4]);x.stroke()}
+    for(let k=-2;k<=2;k++){x.beginPath();x.moveTo(k*6,ys[0]);for(let y=ys[0];y<ys[4];y+=6)x.lineTo(k*6+Math.sin(y*.3)*3,y);x.stroke()}
+    x.strokeStyle=INK;
+    ws.forEach((w,k)=>{x.fillStyle=k%2?'#F8E59A':'#FFCBA4';x.beginPath();x.ellipse(0,ys[k],w/2,9,0,0,6.283);x.fill();x.stroke()});
+    x.fillStyle=it.col;rr(-16,ys[4]+10,32,26,6);x.fill();x.stroke();
+    x.fillStyle='#3B2F6E';x.font='700 11px "JetBrains Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('qubit',0,ys[4]+23);
+  }
+  function drawLab(t){
+    x.globalAlpha=1;
+    for(const it of items){x.save();x.translate(it.x,it.y);x.scale(it.s,it.s);x.rotate(it.rot);x.globalAlpha=.4;x.lineCap='round';x.lineJoin='round';
+      if(it.kind==='circuit')drawCircuitIt(it,t);else if(it.kind==='chip')drawChip(it,t);else if(it.kind==='atom')drawAtom(it,t);else drawFridge(it,t);
+      x.restore()}
+  }
+  const _init=init;init=function(){_init();genLab()};
+  window.onThemeChange=()=>{if(REDUCED)draw(0)};
+  addEventListener('resize',()=>{init();if(REDUCED)draw(0)});init();requestAnimationFrame(draw);
+})();
+(function heroGlobe(){
+  const el=$('heroGlobe');const th=58*PI/180;
+  function frame(t){
+    if($('v-home').classList.contains('active')){
+      const ph=REDUCED?0.9:t*0.00045;
+      el.innerHTML=sphereSVG([Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)],null);
+    }
+    if(!REDUCED)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+function meteors(n){
+  if(REDUCED)return;
+  for(let i=0;i<(n||7);i++){
+    const m=document.createElement('div');m.className='meteor';
+    const x0=innerWidth*(.35+Math.random()*.75),y0=-20+Math.random()*innerHeight*.35,len=280+Math.random()*320,ang=(200+Math.random()*12)*PI/180;
+    m.style.left=x0+'px';m.style.top=y0+'px';document.body.appendChild(m);
+    m.animate([{transform:'translate(0,0) rotate('+(ang*180/PI-180)+'deg)',opacity:0},{opacity:1,offset:.15},{transform:`translate(${Math.cos(ang)*len}px,${-Math.sin(ang)*len}px) rotate(${ang*180/PI-180}deg)`,opacity:0}],
+      {duration:900+Math.random()*500,delay:i*110,easing:'ease-out',fill:'forwards'}).onfinish=()=>m.remove();
+  }
+}
+
+/* ---------- "Chiedi alla prof": theory cards ---------- */
+let curView='home';
+const AVATAR=document.getElementById('profBtn').querySelector('svg').outerHTML;
+const THEORY={
+c1:{t:'Il qubit e le porte quantistiche',sub:'La teoria dietro "Pilota il qubit"',b:`
+<h3>Bit e qubit</h3>
+<p>Un bit classico vale 0 oppure 1. Un <b>qubit</b> può essere anche in una <b>sovrapposizione</b> dei due stati:</p>
+<div class="eq">|ψ⟩ = α|0⟩ + β|1⟩, con |α|² + |β|² = 1</div>
+<p>I numeri α e β si chiamano <b>ampiezze</b>. Possono essere anche numeri complessi, ed è per questo che servono tre dimensioni per disegnare un qubit.</p>
+<h3>La sfera di Bloch</h3>
+<p>Ogni stato di un qubit corrisponde a un punto sulla superficie di una sfera. In alto c'è |0⟩, in basso |1⟩. Sull'equatore ci sono le sovrapposizioni "a metà": |+⟩ e |−⟩ sull'asse x, |+i⟩ e |−i⟩ sull'asse y.</p>
+<h3>Le porte sono rotazioni</h3>
+<ul>
+<li><b>X</b> fa mezzo giro attorno all'asse x: scambia |0⟩ e |1⟩. È il NOT quantistico.</li>
+<li><b>Y</b> e <b>Z</b> fanno mezzo giro attorno agli assi y e z. Z cambia la <b>fase</b>: trasforma |+⟩ in |−⟩.</li>
+<li><b>H</b> (Hadamard) scambia |0⟩ con |+⟩ e |1⟩ con |−⟩: è la porta che crea la sovrapposizione. Per esempio H|0⟩ = (|0⟩+|1⟩)/√2 = |+⟩.</li>
+<li><b>S</b> fa un quarto di giro attorno all'asse verticale; <b>R</b> inclina la freccia di 45°. S† e R† girano nel verso opposto.</li>
+</ul>
+<p>Ogni rotazione si può annullare girando al contrario: per questo il calcolo quantistico è <b>reversibile</b>. Un programma per computer quantistico è proprio una sequenza di porte come quelle che hai usato.</p>`},
+c2:{t:'Misura e probabilità',sub:'La teoria dietro "Il dado quantistico"',b:`
+<h3>La misura dà sempre 0 o 1</h3>
+<p>Non si può "guardare" la freccia di un qubit. Quando lo misuriamo otteniamo sempre 0 oppure 1, a caso, con probabilità date dalla <b>regola di Born</b>:</p>
+<div class="eq">P(0) = |α|²   P(1) = |β|²</div>
+<p>Sulla sfera c'è una regola visiva semplice: più la freccia punta in alto, più è probabile ottenere 0. Se z è l'altezza della punta della freccia, P(0) = (1 + z)/2.</p>
+<h3>La misura cambia lo stato</h3>
+<p>Dopo la misura il qubit non è più in sovrapposizione: si trova in |0⟩ o in |1⟩, a seconda del risultato. Si dice che lo stato <b>collassa</b>. Per stimare le probabilità bisogna quindi preparare il qubit e misurarlo tante volte. Le frequenze osservate oscillano attorno alla probabilità vera, come quando si lancia una moneta 100 volte.</p>
+<h3>La fase e l'interferenza</h3>
+<p>Sia |+⟩ sia |−⟩ possono essere misurati in 0 o 1 con la stessa probabilità: la fase, cioè il segno "meno", non si vede nella misura. Però conta. Applicando H due volte a |0⟩ si torna a |0⟩: le due "strade" che porterebbero a 1 si cancellano a vicenda. È l'<b>interferenza</b>, lo stesso fenomeno delle onde, ed è il motore degli algoritmi quantistici.</p>`},
+c3:{t:'La crittografia quantistica (BB84)',sub:'La teoria dietro "Caccia alla spia"',b:`
+<h3>Il problema</h3>
+<p>Alice e Bob vogliono costruire una <b>chiave segreta</b> comune, cioè una sequenza di bit casuali che conoscono solo loro, da usare poi per cifrare i messaggi. Il canale però potrebbe essere spiato.</p>
+<h3>Due basi</h3>
+<p>Un fotone può portare un bit in due modi diversi: nella base <b>+</b> (stati |0⟩ e |1⟩) oppure nella base <b>×</b> (stati |+⟩ e |−⟩). Chi misura nella base giusta legge il bit con certezza. Chi sbaglia base ottiene un risultato a caso e, misurando, <b>altera</b> il fotone.</p>
+<h3>Il protocollo</h3>
+<ul>
+<li>Alice sceglie a caso un bit e una base per ogni fotone e lo invia.</li>
+<li>Bob misura ogni fotone in una base scelta a caso.</li>
+<li>Poi si dicono in pubblico <b>le basi</b>, non i bit, e tengono solo i fotoni con la base uguale.</li>
+<li>Confrontano una parte di quei bit: se ci sono troppi errori, qualcuno ha ascoltato.</li>
+</ul>
+<h3>Perché la spia si tradisce</h3>
+<p>Eva non sa quale base usare. Metà delle volte sbaglia, e in quei casi rimanda a Bob un fotone modificato, che dà il risultato sbagliato una volta su due. In totale Eva introduce errori in circa <b>1 bit su 4</b>. Non può nemmeno copiare il fotone per misurarlo con calma: lo vieta il <b>teorema di no-cloning</b>. Il protocollo si chiama BB84 perché fu proposto da Bennett e Brassard nel 1984.</p>`},
+c4:{t:'Entanglement e teletrasporto',sub:'La teoria dietro "Teletrasporto quantistico"',b:`
+<h3>L'entanglement</h3>
+<p>Due qubit possono essere <b>entangled</b> ("intrecciati"), per esempio nello stato</p>
+<div class="eq">(|00⟩ + |11⟩)/√2</div>
+<p>Misurandoli si ottiene sempre lo stesso risultato su entrambi (00 oppure 11), ma ciascuno dei due, preso da solo, è completamente casuale. Per questo nel gioco la freccia di un qubit entangled si accorcia fino a diventare un punto: quel qubit non ha più uno stato tutto suo, e l'informazione sta nella <b>correlazione</b> tra i due. Attenzione: una freccia intera non vuol dire "risultato certo". Anche |+⟩ ha la freccia intera, eppure può essere misurato in 0 o 1 con la stessa probabilità.</p>
+<h3>Il protocollo di teletrasporto</h3>
+<ul>
+<li>Alice e Bob condividono una coppia entangled (q1 e q2).</li>
+<li>Alice fa interagire il suo stato misterioso q0 con q1 (CNOT e H) e misura entrambi: ottiene 2 bit.</li>
+<li>Alice comunica i 2 bit a Bob, per esempio per telefono.</li>
+<li>Bob corregge il suo qubit: applica <b>X</b> se il secondo bit è 1, <b>Z</b> se il primo bit è 1. Ora q2 è esattamente lo stato di partenza.</li>
+</ul>
+<h3>Che cosa non è</h3>
+<p>Non si teletrasporta materia, ma lo <b>stato</b> di un qubit. Non è più veloce della luce: senza i 2 bit classici Bob ha in mano un qubit completamente casuale. E non crea copie: lo stato originale di Alice viene distrutto dalla sua misura, come richiede il teorema di no-cloning. Il teletrasporto è uno dei mattoni delle future <b>reti quantistiche</b>.</p>`},
+c5:{t:'La codifica superdensa',sub:'La teoria dietro "Codifica superdensa"',b:`
+<h3>Due bit con un qubit</h3>
+<p>Di solito un qubit può trasportare al massimo <b>un</b> bit di informazione classica: è un risultato noto come limite di Holevo. Ma se Alice e Bob hanno già condiviso una coppia entangled, Alice riesce a inviare <b>due</b> bit spedendo un solo qubit.</p>
+<h3>Come funziona</h3>
+<p>Alice e Bob partono da (|00⟩ + |11⟩)/√2. Alice applica al suo qubit una di quattro porte:</p>
+<ul>
+<li><b>I</b> (niente) → (|00⟩ + |11⟩)/√2 → Bob legge 00</li>
+<li><b>X</b> → (|01⟩ + |10⟩)/√2 → Bob legge 01</li>
+<li><b>Z</b> → (|00⟩ − |11⟩)/√2 → Bob legge 10</li>
+<li><b>Y</b> → (|01⟩ − |10⟩)/√2 → Bob legge 11</li>
+</ul>
+<p>Questi quattro stati si chiamano <b>stati di Bell</b> e sono perfettamente distinguibili. Alice spedisce il suo qubit a Bob su un <b>canale quantistico</b>, per esempio un fotone che viaggia in una fibra ottica: non basterebbe un telefono, perché deve arrivare un qubit vero e non dei bit. Quando Bob riceve il qubit di Alice applica CNOT e H, che trasformano ogni stato di Bell in una delle quattro coppie di bit, e poi misura.</p>
+<h3>Che cos'è un canale quantistico?</h3>
+<p>È un mezzo fisico che trasporta un qubit da un posto a un altro. L'esempio più comune è un <b>fotone in una fibra ottica</b>, come quelle di internet: il qubit è scritto, per esempio, nella polarizzazione della luce. Altri esempi sono i fotoni inviati nell'aria o nello spazio con dei telescopi, anche verso un satellite, e, dentro i computer quantistici a superconduttori, cavi a microonde raffreddati quasi allo zero assoluto.</p>
+<p>I canali reali non sono perfetti: qualche fotone si perde per strada e il rumore può disturbare il qubit. E un qubit non si può "amplificare" come un segnale normale, perché non si può copiare (teorema di no-cloning). Per questo oggi i collegamenti quantistici in fibra arrivano a qualche centinaio di chilometri, e si studiano i <b>ripetitori quantistici</b> per andare più lontano. Nel gioco, per semplicità, il canale è perfetto.</p>
+<h3>Teletrasporto e superdensa: due facce della stessa medaglia</h3>
+<p>Nel teletrasporto: 1 coppia entangled + 2 bit inviati su un <b>canale classico</b> (il telefono) → 1 qubit trasferito. Nella codifica superdensa: 1 coppia entangled + 1 qubit inviato su un <b>canale quantistico</b> → 2 bit classici. L'entanglement condiviso è una <b>risorsa</b> che si "spende" per comunicare meglio.</p>
+<p>Nota: chi intercettasse solo il qubit di Alice non scoprirebbe nulla, perché da solo è completamente casuale.</p>`},
+duel:{t:'La strategia quantistica',sub:'La teoria dietro il "Duello quantistico"',b:`
+<h3>Lo scopo del gioco</h3>
+<p>Ogni carta è una rotazione della sfera di Bloch. La probabilità di ottenere 0 dipende solo dall'altezza della freccia: P(0) = (1 + z)/2. Squadra Zero vuole la freccia in alto, Squadra Uno in basso.</p>
+<h3>Le carte "di fase" non sono inutili</h3>
+<p>Z, S e S† ruotano la freccia attorno all'asse verticale: le probabilità non cambiano subito. Ma decidono che cosa farà la H successiva: H porta |+⟩ in |0⟩ e |−⟩ in |1⟩. Preparare la fase giusta prima di una H è la mossa più astuta del gioco, ed è esattamente l'<b>interferenza</b>.</p>
+<h3>Sull'equatore X e Y non servono</h3>
+<p>Se la freccia è sull'equatore, X e Y la lasciano sull'equatore: il qubit continua a poter essere misurato in 0 o 1 con la stessa probabilità. Portare il qubit sull'equatore è quindi un buon modo per "disinnescare" le carte dell'avversario.</p>
+<h3>La carta Misura</h3>
+<p>Misurare fa collassare il qubit su |0⟩ o su |1⟩, e la sovrapposizione è persa. È un azzardo: conviene quando la probabilità è già dalla tua parte.</p>
+<h3>Che cosa c'entra con i computer quantistici</h3>
+<p>Un algoritmo quantistico fa la stessa cosa che fate voi: usa le porte per manipolare le fasi, in modo che alla misura finale "vinca" con alta probabilità la risposta giusta.</p>`}
+};
+function askProf(){
+  const T=THEORY[curView];if(!T)return;
+  openModal(`<div class="theory-head">${AVATAR}<div><h2>${T.t}</h2><div class="sub">${T.sub}</div></div></div>${T.b}<div class="close-row"><button class="btn" onclick="closeModal()">Ho capito!</button></div>`);
+  $('modalCard').classList.add('theory');
+}
+/* ---------- totals ---------- */
+function updateTotal(){
+  const st=Object.values(stars1).reduce((a,b)=>a+b,0);
+  $('totalPill').textContent='Punti: '+(st*30+store.get('best2v2',0)+store.get('best3',0)+store.get('best4',0)+store.get('best5',0));
+}
+function updateHome(){
+  const st=Object.values(stars1).reduce((a,b)=>a+b,0);
+  $('prog1').textContent=`★ ${st} / ${LEVELS.length*3}`;
+  $('prog2').textContent=`Record: ${store.get('best2v2',0)} / ${ROUNDS.length*100}`;
+  $('prog3').textContent=`Record: ${store.get('best3',0)} / ${NROUNDS*100}`;
+  $('prog4').textContent=`Record: ${store.get('best4',0)} / ${NTR*100}`;
+  $('prog5').textContent=`Record sfida: ${store.get('best5',0)} punti`;
+  updateTotal();
+}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+updateHome();
+</script>
+</body>
+</html>
